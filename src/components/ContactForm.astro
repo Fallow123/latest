@@ -1,5 +1,7 @@
 ---
 import { site } from '../site';
+const isTraining = Astro.url.pathname.startsWith('/training');
+const heading = isTraining ? 'Ask About Our Training Today!' : 'Request Your Discovery or Demo Call Today!';
 const topics = ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', 'Training', 'Behavioral science for leadership', 'Something else'];
 ---
 
@@ -7,7 +9,7 @@ const topics = ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', '
   <div class="container contact-grid">
     <div class="reveal">
       <p class="eyebrow">Let's talk</p>
-      <h2 class="title-line">Request Your Discovery or Demo Call Today!</h2>
+      <h2 class="title-line">{heading}</h2>
       <p>
         Fill out the form and a member of our team will reach out within 24 hours. Need help right away?
         Email us at <a href={`mailto:${site.email}`}>{site.email}</a>.
@@ -28,7 +30,7 @@ const topics = ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', '
       </p>
       <label>Name<input name="name" autocomplete="name" required /></label>
       <div class="form-row">
-        <label>Work email<input type="email" name="email" autocomplete="email" required /></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required /></label>
         <label>Company<input name="company" autocomplete="organization" /></label>
       </div>
       <label>
