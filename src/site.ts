@@ -104,7 +104,7 @@ export const nav: NavItem[] = [
       {
         label: 'Careers in tech',
         href: '/training#careers',
-        children: [{ label: 'Inside Sales', href: '/training-inside-sales' }],
+        children: [{ label: 'Sales', href: '/training-inside-sales' }],
       },
     ],
   },
