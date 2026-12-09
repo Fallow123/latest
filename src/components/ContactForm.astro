@@ -2,7 +2,17 @@
 import { site } from '../site';
 const isTraining = Astro.url.pathname.startsWith('/training');
 const heading = isTraining ? 'Ask About Our Training Today!' : 'Request Your Discovery or Demo Call Today!';
-const topics = ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', 'Training', 'Behavioral science for leadership', 'Something else'];
+const trainingTopics: Record<string, string> = {
+  '/training-ivanti': 'Ivanti',
+  '/training-netdocuments': 'NetDocuments',
+  '/training-teamdynamix': 'TeamDynamix',
+  '/training-itil': 'ITIL',
+  '/training-itsm': 'ITSM',
+  '/training-itam': 'ITAM',
+  '/training-inside-sales': 'Sales',
+};
+const pageTopic = trainingTopics[Astro.url.pathname.replace(/\/$/, '')];
+const topics = isTraining ? [...Object.values(trainingTopics), 'Something else'] : ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', 'Training', 'Behavioral science for leadership', 'Something else'];
 ---
 
 <section id="contact" class="section contact">
@@ -31,13 +41,13 @@ const topics = ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', '
       <label>Name<input name="name" autocomplete="name" required /></label>
       <div class="form-row">
         <label>Email<input type="email" name="email" autocomplete="email" required /></label>
-        <label>Company<input name="company" autocomplete="organization" /></label>
+        <label>Company (optional)<input name="company" autocomplete="organization" /></label>
       </div>
       <label>
         What can we help with?
         <select name="topic" required>
-          <option value="" disabled selected>Choose one</option>
-          {topics.map((t) => <option>{t}</option>)}
+          <option value="" disabled selected={!pageTopic}>Choose one</option>
+          {topics.map((t) => <option selected={t === pageTopic}>{t}</option>)}
         </select>
       </label>
       <label>Message<textarea name="message" rows="4" placeholder="Tell us a little about your project"></textarea></label>

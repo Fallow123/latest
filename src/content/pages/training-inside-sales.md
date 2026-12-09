@@ -19,7 +19,7 @@ faqs:
   - q: Do I need experience in tech or sales?
     a: "No. The program is built for career changers. If you can hold a good conversation and you're willing to put in the work, you can learn the rest."
   - q: How do I sign up?
-    a: "Fill in the form below, choose Training as the topic, and mention Inside Sales. We'll send you dates and details as soon as the next group opens."
+    a: "Fill in the form below, choose Sales as the topic. We'll send you dates and details as soon as the next group opens."
 ---
 
 ## Who it's for
