@@ -7,7 +7,7 @@ tags:
   - Ivanti
   - Patch Management
   - Security
-draft: true
+draft: false
 ---
 
 For years, patching had a rhythm. Microsoft released its updates on the second Tuesday of the month, IT tested them for a week or two, and everything went out in one big push. A monthly "super Tuesday", followed by a long wait for the next one.
