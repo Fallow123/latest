@@ -65,6 +65,11 @@
           </div>
           <span class="w-muted" id="draft-label">No draft yet</span>
         </div>
+        <div class="w-actions">
+          <p class="w-status" id="publish-status" role="status"></p>
+          <button type="button" class="w-btn ghost" id="save-draft" disabled>Save hidden</button>
+          <button type="button" class="w-btn" id="publish" disabled>Publish</button>
+        </div>
         <div class="w-preview" id="preview">
           <p class="w-muted">Your article will appear here as Claude writes it.</p>
         </div>
@@ -75,11 +80,6 @@
           <label>Author <input name="author" maxlength="80" placeholder="Latest Solutions" /></label>
           <label>Article <span class="w-muted">(Markdown)</span><textarea name="body" rows="18"></textarea></label>
         </form>
-        <div class="w-actions">
-          <p class="w-status" id="publish-status" role="status"></p>
-          <button type="button" class="w-btn ghost" id="save-draft" disabled>Save hidden</button>
-          <button type="button" class="w-btn" id="publish" disabled>Publish</button>
-        </div>
       </section>
     </main>
 
@@ -483,6 +483,7 @@
 
     <style is:global>
       body.writer {
+        height: 100vh; overflow: hidden;
         --navy: #03233c; --navy-2: #033f63; --accent: #5cb06c; --accent-dark: #24646c; --ink: #2a3644; --muted: #5b6676;
         --line: #e6ebf1; --bg-soft: #f5f8fa; --tint: #eaf4ef; --radius: 18px;
         --shadow-sm: 0 1px 2px rgba(3, 35, 60, 0.05), 0 2px 8px rgba(3, 35, 60, 0.04);
@@ -517,7 +518,7 @@
       .writer textarea { resize: vertical; }
       .w-muted { color: var(--muted); font-weight: 400; font-size: 0.9rem; margin: 0; }
       .w-error { color: #b42318; margin: 0; min-height: 1em; }
-      .w-app { flex: 1; display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; padding: 16px; height: calc(100vh - 60px); min-height: 0; }
+      .w-app { flex: 1; display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; padding: 16px; grid-template-rows: minmax(0, 1fr); min-height: 0; }
       .w-chat, .w-draft { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; min-height: 0; }
       .w-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
       .w-msg { max-width: 92%; padding: 10px 14px; border-radius: 14px; line-height: 1.55; font-size: 0.95rem; overflow-wrap: anywhere; }
@@ -532,7 +533,7 @@
       .w-tabs { display: flex; gap: 4px; }
       .w-tab { font: 600 0.85rem var(--font-head); background: none; border: 0; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); }
       .w-tab[aria-selected='true'] { background: var(--tint); color: var(--accent-dark); }
-      .w-preview, .w-edit { flex: 1; overflow-y: auto; padding: 20px 28px; }
+      .w-preview, .w-edit { flex: 1; overflow-y: auto; padding: 20px 28px 80px; }
       .w-edit { display: grid; gap: 12px; align-content: start; }
       .w-edit[hidden], .w-preview[hidden] { display: none; }
       .w-preview h1 { font-size: 2rem; }
@@ -540,7 +541,7 @@
       .w-lede { color: var(--muted); font-size: 1.05rem; }
       .w-tags { display: flex; gap: 6px; flex-wrap: wrap; }
       .w-tags span { font-size: 0.8rem; background: var(--bg-soft); border: 1px solid var(--line); padding: 2px 10px; border-radius: 999px; }
-      .w-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+      .w-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
       .w-status { margin: 0 auto 0 0; font-size: 0.9rem; color: var(--muted); }
       .w-dialog { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); width: min(720px, 100% - 32px); padding: 24px; }
       .w-dialog::backdrop { background: rgba(3, 35, 60, 0.45); }
@@ -551,7 +552,8 @@
       .w-posts li > div:first-child { display: grid; }
       .w-row { display: flex; gap: 6px; }
       @media (max-width: 860px) {
-        .w-app { grid-template-columns: 1fr; height: auto; }
+        .w-app { grid-template-columns: 1fr; grid-template-rows: auto; }
+        body.writer { height: auto; overflow: visible; }
         .w-messages { max-height: 55vh; }
         .w-preview, .w-edit { max-height: 70vh; }
       }

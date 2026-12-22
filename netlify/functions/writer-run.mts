@@ -88,7 +88,11 @@ export default async (req: Request) => {
           const type = event.content_block.type;
           if (type === 'server_tool_use') job.activity = 'Searching the web…';
           else if (type === 'thinking') job.activity = 'Thinking…';
-          else if (type === 'text') job.activity = 'Writing…';
+          else if (type === 'text') {
+            job.activity = 'Writing…';
+            // Keep separate text blocks (e.g. before and after a web search) as separate paragraphs.
+            if (job.text && !job.text.endsWith('\n')) job.text += '\n\n';
+          }
           flush();
         }
       });
