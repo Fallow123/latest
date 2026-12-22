@@ -11,7 +11,7 @@ const posts = await getPosts();
   description="Practical articles on Ivanti, NetDocuments, TeamDynamix and running IT well, from the Latest Solutions team."
   contactForm={false}
 >
-  <section class="hero">
+  <section class="hero post-hero blog-hero">
     <div class="container">
       <div class="hero-text">
         <p class="eyebrow">Blog</p>
@@ -24,7 +24,7 @@ const posts = await getPosts();
     </div>
   </section>
 
-  <section class="section">
+  <section class="section post-section">
     <div class="container">
       {posts.length === 0 && <p class="reveal">New articles are on the way. Check back soon.</p>}
       <div class="posts stagger">
