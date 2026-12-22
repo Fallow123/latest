@@ -1,6 +1,6 @@
 ---
-title: "Ivanti Automation | Latest Solutions"
-description: "Ivanti Automation implementation services: automate provisioning, configuration and repetitive IT tasks."
+title: "Ivanti Automation Implementation | Latest Solutions"
+description: "Ivanti Automation quotes and implementation from an Ivanti Premier Partner: automate provisioning, configuration and repetitive IT tasks."
 eyebrow: Ivanti
 heading: "Ivanti Automation Solutions"
 intro: "Ivanti Automation takes routine IT work off your team. It runs configuration, provisioning, upgrades and server tasks automatically across on-premises and cloud systems, using more than 300 built-in tasks plus your own scripts. Every job is scheduled, controlled by role and logged, so you know exactly what ran, when and who asked for it."

@@ -1,6 +1,6 @@
 ---
-title: Ivanti Consulting & Implementation | Latest Solutions
-description: Certified Ivanti consultants and the only Ivanti Premier Partner with expertise across the entire Ivanti portfolio.
+title: "Ivanti Premier Partner: Quotes & Implementation | Latest Solutions"
+description: "Ivanti Premier Partner for licensing quotes, implementation, consulting and training across the Ivanti portfolio: ITSM, ITAM, patching, AEM, RBVM."
 eyebrow: Ivanti Premier Partner
 heading: Ivanti & Us
 intro: "We are Ivanti partners, certified consultants trained to assist in managing and maintaining Ivanti products. We go beyond just focusing on software support—we provide a bridge between your Ivanti products and your business goals and requirements."

@@ -1,6 +1,6 @@
 ---
-title: "Ivanti ITSM | Latest Solutions"
-description: "Ivanti ITSM (IT Service Management, formerly Service Manager) implementation: modernize your IT service desk with ITSM best practices."
+title: "Ivanti ITSM Implementation & Quotes | Latest Solutions"
+description: "Ivanti ITSM (formerly Service Manager) licensing quotes, implementation and support from an Ivanti Premier Partner. Modernize your service desk."
 eyebrow: Ivanti
 heading: "Ivanti ITSM"
 intro: "Ivanti ITSM is a modern service desk for IT and the rest of the business. Employees raise requests through a self-service portal, chatbot or mobile app; built-in AI classifies and routes each ticket, summarizes it for the agent and turns the fix into a knowledge article. It follows 14 ITIL 4-certified practices, runs in the cloud or on-premises, and its workflows are changed with drag and drop, not code."

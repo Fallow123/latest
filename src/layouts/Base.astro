@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactForm from '../components/ContactForm.astro';
 import ChatWidget from '../components/ChatWidget.astro';
+import { site, socials } from '../site';
 
 interface Props {
   title: string;
@@ -12,8 +13,11 @@ interface Props {
   contactForm?: boolean;
   image?: string; // link preview picture (path under /public); defaults to the site's og-image
   type?: 'website' | 'article';
+  noindex?: boolean; // keep a page out of Google (e.g. the form thank-you page)
+  lang?: string; // page language, 'en' unless the page is translated
+  alternates?: { lang: string; href: string }[]; // translated versions of this page, for Google (hreflang)
 }
-const { title, description, contactForm = true, image, type = 'website' } = Astro.props;
+const { title, description, contactForm = true, image, type = 'website', noindex = false, lang = 'en', alternates = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Link previews use the host the page is actually served from (Netlify sets URL / DEPLOY_PRIME_URL),
 // so they work on the Netlify site and deploy previews before the domain switch.
@@ -22,16 +26,43 @@ const env = process.env;
 const host = (env.CONTEXT === 'production' ? env.URL : env.DEPLOY_PRIME_URL) ?? env.URL ?? Astro.site;
 const pageUrl = new URL(Astro.url.pathname, host).href;
 const ogImage = new URL(image ?? '/og-image.png?v=2', host).href; // default source: scripts/og/og-image.html
+
+// Tells Google who we are, what we sell and where we work (shown in knowledge panels and rich results).
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${Astro.site}#organization`,
+  name: 'Latest Solutions',
+  url: Astro.site?.href,
+  logo: new URL('/images/shared/latest-solutions-full-white.png', Astro.site).href,
+  image: new URL('/og-image.png', Astro.site).href,
+  email: site.email,
+  foundingDate: '2011',
+  description: 'IT consultancy and software partner: Ivanti Premier Partner and certified NetDocuments and TeamDynamix partner. Software quotes, implementation, project management, training and support.',
+  address: { '@type': 'PostalAddress', streetAddress: '2443 Fillmore St', addressLocality: 'San Francisco', addressRegion: 'CA', postalCode: '94115', addressCountry: 'US' },
+  areaServed: site.areaServed.map((name) => ({ '@type': 'Place', name })),
+  knowsLanguage: site.languages,
+  knowsAbout: ['Ivanti', 'Ivanti Patch Management', 'Ivanti ITSM', 'Ivanti ITAM', 'NetDocuments', 'TeamDynamix', 'IT service management', 'IT asset management', 'Patch management', 'IT project management'],
+  sameAs: socials.filter((s) => !s.href.includes('wa.me')).map((s) => s.href),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Software and IT consulting services',
+    itemListElement: ['Ivanti licensing and implementation', 'NetDocuments implementation and migration', 'TeamDynamix implementation', 'IT project management', 'IT training'].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+  },
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site).href} />)}
+    <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
@@ -61,7 +92,7 @@ const ogImage = new URL(image ?? '/og-image.png?v=2', host).href; // default sou
     <Header />
     <main>
       <slot />
-      {contactForm && <ContactForm />}
+      {contactForm && <ContactForm lang={lang === 'es' ? 'es' : 'en'} />}
     </main>
     <Footer />
     <ChatWidget />

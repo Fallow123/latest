@@ -1,6 +1,6 @@
 ---
-title: "Ivanti AEM Solutions | Latest Solutions"
-description: "Ivanti Autonomous Endpoint Management (AEM) implementation: manage Windows, macOS, Linux, iOS and Android devices from one console."
+title: "Ivanti AEM (Endpoint Management) Partner | Latest Solutions"
+description: "Ivanti Autonomous Endpoint Management (AEM) quotes and implementation: manage Windows, macOS, Linux, iOS and Android from one console."
 eyebrow: Ivanti
 heading: "Autonomous Endpoint Management Solutions"
 intro: "Ivanti Autonomous Endpoint Management (AEM) is endpoint management that runs itself. It discovers every device on your network, from laptops and servers to phones, then patches, configures and fixes them automatically based on risk, and checks the results. Your IT team manages Windows, macOS, Linux, iOS and Android from one console, and spends far less time on repeat work."

@@ -1,6 +1,6 @@
 ---
-title: "Ivanti Neurons Platform | Latest Solutions"
-description: "Ivanti Neurons Platform implementation and support: self-healing, automated, secure device and cloud service management."
+title: "Ivanti Neurons Platform Partner | Latest Solutions"
+description: "Ivanti Neurons Platform quotes, implementation and support from an Ivanti Premier Partner: self-healing, automated device and service management."
 eyebrow: Ivanti
 heading: "Ivanti Neurons Platform"
 intro: "The Ivanti Neurons Platform is the cloud foundation that every modern Ivanti product runs on: Autonomous Endpoint Management, Exposure Management, IT Service Management and Network Security. It brings your asset data, automation and AI together in one system of record, so IT and security teams see the same devices, act on the same data and let self-healing bots fix problems before users notice."

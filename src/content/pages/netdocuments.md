@@ -1,6 +1,6 @@
 ---
-title: NetDocuments Implementation Partner | Latest Solutions
-description: Migrate, customize and support NetDocuments, the secure cloud document management system for law firms, legal teams and financial institutions.
+title: "NetDocuments Certified Partner: Implementation | Latest Solutions"
+description: "Certified NetDocuments partner for law firms and legal teams: quotes, migration, ndMAX AI setup, customization and support for the cloud DMS."
 heading: Revolutionizing Document Management with NetDocuments & Latest Solutions
 intro: "At Latest Solutions, we specialize in integrating top-tier business solutions to enhance efficiency, security, and compliance for organizations worldwide. As a trusted NetDocuments partner, we help businesses streamline their document management workflows with cloud-based, AI-powered, and highly secure solutions tailored to their needs."
 cta: { label: 'Request a Demo', href: '#contact' }

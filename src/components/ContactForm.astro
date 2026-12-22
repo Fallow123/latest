@@ -1,7 +1,10 @@
 ---
 import { site } from '../site';
+interface Props { lang?: 'en' | 'es' }
+const { lang = 'en' } = Astro.props;
+const es = lang === 'es';
 const isTraining = Astro.url.pathname.startsWith('/training');
-const heading = isTraining ? 'Ask About Our Training Today!' : 'Request Your Discovery or Demo Call Today!';
+const heading = es ? 'Solicite una cotización o una llamada' : isTraining ? 'Ask About Our Training Today!' : 'Request a Quote, Demo or Discovery Call';
 const trainingTopics: Record<string, string> = {
   '/training-ivanti': 'Ivanti',
   '/training-netdocuments': 'NetDocuments',
@@ -12,18 +15,33 @@ const trainingTopics: Record<string, string> = {
   '/training-inside-sales': 'Sales',
 };
 const pageTopic = trainingTopics[Astro.url.pathname.replace(/\/$/, '')];
-const topics = isTraining ? [...Object.values(trainingTopics), 'Leadership + AI', 'Something else'] : ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', 'Training', 'Behavioral science for leadership', 'Something else'];
+// What kind of request this is, so quotes can be answered first.
+const requestTypes = es
+  ? ['Cotización de software (licencias)', 'Consultoría o implementación', 'Demostración', 'Capacitación', 'Otro']
+  : isTraining
+    ? ['Training', 'A quote', 'Something else']
+    : ['Software quote (licensing)', 'Consulting or implementation', 'A demo', 'Training', 'Something else'];
+const topics = es
+  ? ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Gestión de proyectos', 'Capacitación', 'Otro']
+  : isTraining ? [...Object.values(trainingTopics), 'Leadership + AI', 'Something else'] : ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', 'Training', 'Behavioral science for leadership', 'Something else'];
 ---
 
 <section id="contact" class="section contact">
   <div class="container contact-grid">
     <div class="reveal">
-      <p class="eyebrow">Let's talk</p>
+      <p class="eyebrow">{es ? 'Hablemos' : "Let's talk"}</p>
       <h2 class="title-line">{heading}</h2>
-      <p>
-        Fill out the form and a member of our team will reach out within 24 hours. Need help right away?
-        Email us at <a href={`mailto:${site.email}`}>{site.email}</a>.
-      </p>
+      {es ? (
+        <p>
+          Complete el formulario y un miembro de nuestro equipo le responderá en menos de 24 horas, en español o en inglés.
+          ¿Necesita ayuda de inmediato? Escríbanos a <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      ) : (
+        <p>
+          Fill out the form and a member of our team will reach out within 24 hours. Need help right away?
+          Email us at <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      )}
     </div>
     <form
       class="card form reveal"
@@ -38,20 +56,31 @@ const topics = isTraining ? [...Object.values(trainingTopics), 'Leadership + AI'
       <p class="visually-hidden" aria-hidden="true">
         <label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off" /></label>
       </p>
-      <label>Name<input name="name" autocomplete="name" required /></label>
+      <input type="hidden" name="language" value={lang} />
+      <label>{es ? 'Nombre' : 'Name'}<input name="name" autocomplete="name" required /></label>
       <div class="form-row">
-        <label>Email<input type="email" name="email" autocomplete="email" required /></label>
-        <label>Company (optional)<input name="company" autocomplete="organization" /></label>
+        <label>{es ? 'Correo electrónico' : 'Email'}<input type="email" name="email" autocomplete="email" required /></label>
+        <label>{es ? 'Empresa (opcional)' : 'Company (optional)'}<input name="company" autocomplete="organization" /></label>
+      </div>
+      <div class="form-row">
+        <label>
+          {es ? '¿Qué necesita?' : 'What do you need?'}
+          <select name="request" required>
+            <option value="" disabled selected>{es ? 'Elija una opción' : 'Choose one'}</option>
+            {requestTypes.map((t) => <option>{t}</option>)}
+          </select>
+        </label>
+        <label>{es ? 'País (opcional)' : 'Country (optional)'}<input name="country" autocomplete="country-name" /></label>
       </div>
       <label>
-        What can we help with?
+        {es ? '¿Con qué podemos ayudarle?' : 'Which product or service?'}
         <select name="topic" required>
-          <option value="" disabled selected={!pageTopic}>Choose one</option>
+          <option value="" disabled selected={!pageTopic}>{es ? 'Elija una opción' : 'Choose one'}</option>
           {topics.map((t) => <option selected={t === pageTopic}>{t}</option>)}
         </select>
       </label>
-      <label>Message<textarea name="message" rows="4" placeholder="Tell us a little about your project"></textarea></label>
-      <button type="submit" class="btn">Request a call</button>
+      <label>{es ? 'Mensaje' : 'Message'}<textarea name="message" rows="4" placeholder={es ? 'Cuéntenos sobre su proyecto: número de usuarios o equipos, plazos' : 'Tell us about your project: number of users or devices, timeline'}></textarea></label>
+      <button type="submit" class="btn">{es ? 'Enviar solicitud' : 'Send request'}</button>
     </form>
   </div>
 </section>

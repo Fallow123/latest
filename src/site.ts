@@ -16,6 +16,10 @@ export const site = {
   // Page shown after someone sends the "Request a discovery call" form.
   // Submissions are collected by Netlify Forms (form name: discovery-call) and emailed from there.
   formAction: '/thanks',
+
+  // Where we work and the languages we work in (FalloW, 2026-12-22). Used in the data we give Google.
+  areaServed: ['United States', 'Mexico', 'Central America', 'South America'],
+  languages: ['en', 'es', 'fr'],
 };
 
 export type NavItem = { label: string; href: string; children?: NavItem[] };
@@ -69,6 +73,7 @@ export const nav: NavItem[] = [
         ],
       },
       { label: 'Project Management', href: '/project-management' },
+      { label: 'Latin America (Español)', href: '/latinoamerica' },
     ],
   },
   {

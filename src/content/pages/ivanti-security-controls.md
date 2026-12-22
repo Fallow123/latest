@@ -1,6 +1,6 @@
 ---
-title: "Ivanti Security Controls | Latest Solutions"
-description: "Ivanti Security Controls implementation: unified, agentless patch management for workstations, servers and VMs."
+title: "Ivanti Security Controls Partner | Latest Solutions"
+description: "Ivanti Security Controls quotes and implementation: agentless patch management for workstations, servers and VMs, from an Ivanti Premier Partner."
 eyebrow: Ivanti
 heading: "Ivanti Security Controls"
 intro: "Ivanti Security Controls is unified, automated patch management for the servers in your data center. It discovers physical servers, virtual machines and templates, finds what is missing, and patches Windows and Linux operating systems and third-party apps, with or without an agent. It also adds privilege management and application allowlisting, so you can close the biggest attack vectors from one console."

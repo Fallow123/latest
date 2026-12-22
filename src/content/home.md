@@ -1,6 +1,6 @@
 ---
-title: IT Consulting & Ivanti Implementation Services | Latest Solutions
-description: "Certified partner for Ivanti (Premier Partner), NetDocuments and TeamDynamix. IT implementation, project management and support since 2011."
+title: "Ivanti Premier Partner & IT Consulting | Latest Solutions"
+description: "Ivanti Premier Partner and certified NetDocuments and TeamDynamix partner. Software quotes, implementation and IT consulting since 2011."
 heading: IT Consultancy and Services From Experienced IT Solution Architects
 intro: "Our team of consultants provides companies with seamless IT implementation services at an affordable price."
 solutions:

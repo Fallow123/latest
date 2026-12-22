@@ -27,7 +27,7 @@ const eventSchema = d.date && {
   startDate: d.date.toISOString(),
   eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
   location: { '@type': 'VirtualLocation', url: d.registerUrl ?? Astro.url.href },
-  organizer: { '@type': 'Organization', name: 'Latest Solutions', url: 'https://www.latestsolutions.io' },
+  organizer: { '@type': 'Organization', name: 'Latest Solutions', url: 'https://latestsolutions.io' },
   isAccessibleForFree: true,
 };
 ---

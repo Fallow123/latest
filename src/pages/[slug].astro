@@ -23,6 +23,16 @@ const overview = d.overview?.split(/\n\s*\n/).map((p) =>
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${u}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
 );
 
+// Shared labels, in the page's language.
+const es = d.lang === 'es';
+const t = {
+  cta: es ? 'Solicitar cotización' : 'Get a quote',
+  explore: es ? 'Ver más →' : 'Explore →',
+  faq: es ? 'Preguntas frecuentes' : 'Common questions',
+};
+// A translated page lists itself too, as Google expects.
+const alternates = d.alternates && [{ lang: d.lang, href: `/${page.id}` }, ...d.alternates];
+
 // Lets Google show the questions and answers directly in search results.
 const faqSchema = d.faqs && {
   '@context': 'https://schema.org',
@@ -31,7 +41,7 @@ const faqSchema = d.faqs && {
 };
 ---
 
-<Base title={d.title} description={d.description} contactForm={d.contactForm}>
+<Base title={d.title} description={d.description} contactForm={d.contactForm} noindex={page.id === 'thanks'} lang={d.lang} alternates={alternates}>
   <section class="hero">
     <div class={d.heroImage ? 'container hero-split' : 'container'}>
       <div class="hero-text">
@@ -39,7 +49,7 @@ const faqSchema = d.faqs && {
         <h1>{d.heading}</h1>
         {d.intro && <p class="lead">{d.intro}</p>}
         <div class="hero-actions">
-          <a class="btn" href={d.cta?.href ?? '#contact'}>{d.cta?.label ?? 'Free consultation'}</a>
+          <a class="btn" href={d.cta?.href ?? '#contact'}>{d.cta?.label ?? t.cta}</a>
         </div>
       </div>
       {d.heroImage && (
@@ -165,7 +175,7 @@ const faqSchema = d.faqs && {
                     {c.icon && <img class="icon" src={c.icon} alt="" />}
                     <h3>{c.title}</h3>
                     {c.text && <p>{c.text}</p>}
-                    <span class="more">Explore →</span>
+                    <span class="more">{t.explore}</span>
                   </a>
                 ))}
               </div>
@@ -288,7 +298,7 @@ const faqSchema = d.faqs && {
         <div class="container faq">
           <div class="reveal">
             <p class="eyebrow">FAQ</p>
-            <h2 class="title-line">Common questions</h2>
+            <h2 class="title-line">{t.faq}</h2>
           </div>
           <div class="faq-list reveal">
             {d.faqs.map((f) => (
