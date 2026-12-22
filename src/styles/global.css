@@ -765,3 +765,6 @@ h3 { letter-spacing: -0.015em; font-weight: 500; }
 .post-body h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
 .post-hero { padding-top: clamp(48px, 6vw, 80px); padding-bottom: clamp(28px, 3vw, 40px); }
 .post-section { padding-top: clamp(28px, 3vw, 40px); }
+/* Blog list: a shorter hero so the first articles show without scrolling */
+.blog-hero h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.blog-hero .hero-actions { margin-top: 20px; }
