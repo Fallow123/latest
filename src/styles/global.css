@@ -757,11 +757,11 @@ h3 { letter-spacing: -0.015em; font-weight: 500; }
 .post-cover { width: calc(100% + 64px); margin: -32px -32px 8px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
 .post-meta { font-size: 0.85rem; color: var(--muted); display: flex; gap: 10px; align-items: center; }
 .post-draft { display: inline-block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #8a5a00; background: #fff4d6; border-radius: 999px; padding: 2px 10px; margin-left: 10px; }
-.post-byline { margin-top: 24px; color: #9fb0c6; font-size: 0.95rem; }
+.post-byline { margin-top: 16px; margin-bottom: 0; color: #9fb0c6; font-size: 0.95rem; }
 .post-body { margin-inline: auto; }
 .prose .post-hero-image { width: 100%; max-height: 460px; object-fit: cover; margin-top: 0; }
 .post-tags { margin-top: 40px; }
 .post-back { margin-top: 32px; }
 .post-body h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
-.post-hero { padding-bottom: clamp(48px, 6vw, 72px); }
-.post-section { padding-top: clamp(40px, 5vw, 64px); }
+.post-hero { padding-top: clamp(48px, 6vw, 80px); padding-bottom: clamp(28px, 3vw, 40px); }
+.post-section { padding-top: clamp(28px, 3vw, 40px); }
