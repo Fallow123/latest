@@ -1,6 +1,6 @@
 ---
-title: "Ivanti RBVM | Latest Solutions"
-description: "Ivanti Risk-Based Vulnerability Management (RBVM), formerly Neurons for RBVM and RiskSense: prioritize and remediate the vulnerabilities that matter."
+title: "Ivanti RBVM (Vulnerability Management) | Latest Solutions"
+description: "Ivanti Risk-Based Vulnerability Management (formerly RiskSense) quotes and implementation. Prioritize and fix the vulnerabilities that matter."
 eyebrow: "Ivanti · Exposure Management"
 heading: "Ivanti Risk-Based Vulnerability Management (RBVM)"
 intro: "Cloud-based Ivanti RBVM platform provides vulnerability and prioritization to control and measure security risk. The platform continuously correlates customer infrastructure with comprehensive internal and external vulnerability data, threat intelligence, human pen test findings, and business asset criticality to identify your security weaknesses with corresponding remediation action plans, dramatically improving security and IT team efficiency and effectiveness."

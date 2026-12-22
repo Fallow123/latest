@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import { getPosts } from '../blog';
 
 export const GET: APIRoute = async ({ site }) => {
-  const base = (site?.href ?? 'https://www.latestsolutions.io/').replace(/\/$/, '');
+  const base = (site?.href ?? 'https://latestsolutions.io/').replace(/\/$/, '');
   const pages = await getCollection('pages');
   const webinars = await getCollection('webinars');
   const posts = await getPosts();

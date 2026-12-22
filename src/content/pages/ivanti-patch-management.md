@@ -1,6 +1,6 @@
 ---
-title: "Ivanti Patch Management | Latest Solutions"
-description: "Ivanti patch management from an Ivanti Premier Partner: one patch catalog of 800+ titles for Windows, macOS, Linux and third-party apps, risk-based cloud patching, Security Controls for the data center, and third-party patching for Configuration Manager and Intune."
+title: "Ivanti Patch Management: Quotes & Setup | Latest Solutions"
+description: "Ivanti patch management from a Premier Partner: 800+ title patch catalog, risk-based cloud patching and Security Controls. Get a quote or demo."
 eyebrow: Ivanti Premier Partner · Patch Management
 heading: "Patch what matters most, first"
 intro: "Unpatched software is a way in for nearly every cyber attack. We design, deploy and run Ivanti's patch management products so your endpoints, servers and third-party apps stay up to date, with risk-based priorities and far less manual work."

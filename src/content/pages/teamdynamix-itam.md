@@ -1,6 +1,6 @@
 ---
-title: "TeamDynamix ITAM | Latest Solutions"
-description: "IT asset management combined with service management on one cloud platform. Implemented by a certified TeamDynamix ITAM partner."
+title: "TeamDynamix ITAM Implementation | Latest Solutions"
+description: "IT asset management and service management on one cloud platform, implemented by a certified TeamDynamix partner. Get a quote."
 heading: EXPERIENCE A COMPREHENSIVE ASSET MANAGEMENT SOLUTION
 cta: { label: 'Request a Demo', href: '#contact' }
 overview: |

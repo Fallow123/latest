@@ -1,6 +1,6 @@
 ---
-title: Partners | Latest Solutions
-description: Explore the technology partners Latest Solutions works with to deliver best-in-class IT consulting and implementation services.
+title: "Ivanti, NetDocuments & TeamDynamix Partner | Latest Solutions"
+description: "Latest Solutions is an Ivanti Premier Partner and certified NetDocuments and TeamDynamix partner. Get software quotes and implementation help."
 eyebrow: Partners
 heading: Technology partners we trust
 intro: We work with best-in-class vendors across customer sales and management, IT, operations and security.

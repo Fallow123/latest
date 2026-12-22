@@ -1,6 +1,6 @@
 ---
-title: "IT Project Management Services | Latest Solutions"
-description: "IT project management from PMP, Scrum Master and ITIL certified PMs. We run your Ivanti, NetDocuments and TeamDynamix projects on time and on budget."
+title: "IT Project Management Consulting | Latest Solutions"
+description: "IT project management consulting from PMP, Scrum Master and ITIL certified PMs. Ivanti, NetDocuments and TeamDynamix projects delivered."
 eyebrow: Project Management
 heading: Certified Project Managers Who Get Your IT Projects Over the Line
 intro: "Our project managers are PMP, Scrum Master and ITIL certified. They plan, run and report on your rollout from kickoff to go-live, keeping timelines, budgets and stakeholders on track while our engineers do the technical work."

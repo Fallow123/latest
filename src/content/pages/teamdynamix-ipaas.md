@@ -1,6 +1,6 @@
 ---
-title: "TeamDynamix iPaaS | Latest Solutions"
-description: "No-code integration and workflow automation with hundreds of prebuilt connectors. Implemented by a certified TeamDynamix iPaaS partner."
+title: "TeamDynamix iPaaS Implementation | Latest Solutions"
+description: "No-code integration and workflow automation with prebuilt connectors, implemented by a certified TeamDynamix iPaaS partner. Get a quote."
 heading: Boost Your Automation with TeamDynamix iPaaS
 intro: "iPaaS automation and AI platform designed to help businesses connect with their audience at the right time, through the right channels. Connect the dots between your enterprise systems with a library of pre-built connectors for data integration and a visual workflow builder. AI agents help you expedite form building to generate new workflows faster."
 cta: { label: 'Request a Demo', href: '#contact' }

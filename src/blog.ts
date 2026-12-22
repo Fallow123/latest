@@ -18,5 +18,5 @@ export const formatPostDate = (p: Post) =>
 // so links in the RSS feed and on social media open the new site.
 export const liveHost = (fallback: URL | undefined) => {
   const env = process.env;
-  return (env.CONTEXT === 'production' ? env.URL : env.DEPLOY_PRIME_URL) ?? env.URL ?? fallback?.href ?? 'https://www.latestsolutions.io';
+  return (env.CONTEXT === 'production' ? env.URL : env.DEPLOY_PRIME_URL) ?? env.URL ?? fallback?.href ?? 'https://latestsolutions.io';
 };

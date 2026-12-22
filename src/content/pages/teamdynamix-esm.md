@@ -1,6 +1,6 @@
 ---
-title: "TeamDynamix ESM & PPM | Latest Solutions"
-description: "Service management and project management on one platform. Latest Solutions configures, customizes and supports TeamDynamix ESM & PPM."
+title: "TeamDynamix ESM & PPM Implementation | Latest Solutions"
+description: "Service and project management on one platform. A certified TeamDynamix partner configures, customizes and supports ESM & PPM. Get a quote."
 heading: Supercharge Your Organization with Service Management & Project Management
 cta: { label: 'Request a Demo', href: '#contact' }
 overview: |

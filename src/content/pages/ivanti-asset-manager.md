@@ -1,6 +1,6 @@
 ---
-title: "Ivanti ITAM | Latest Solutions"
-description: "Implementation and support for Ivanti ITAM (IT Asset Management, formerly Asset Manager), the cloud-based tool for tracking IT assets through their full lifecycle."
+title: "Ivanti ITAM Implementation & Quotes | Latest Solutions"
+description: "Ivanti ITAM (formerly Asset Manager) quotes, implementation and support from an Ivanti Premier Partner. Track IT assets across their lifecycle."
 eyebrow: Ivanti
 heading: "Ivanti ITAM"
 intro: "Ivanti ITAM keeps one trusted record of every IT asset you own: hardware, software, cloud resources and contracts. It tracks who owns each asset, what it costs and where it is in its life, from purchase to retirement, and flags renewals and disposals before they turn into cost or compliance problems. Because it is built into the Ivanti Neurons Platform, your service desk and endpoint tools all work from the same asset data."
