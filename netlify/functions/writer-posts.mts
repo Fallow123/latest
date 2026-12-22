@@ -104,6 +104,37 @@ async function list() {
   return posts.sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// Local /images/... and /files/... paths used in the article (Markdown images and links, HTML src/href).
+function localPaths(body: string): string[] {
+  const found = new Set<string>();
+  for (const m of body.matchAll(/\]\(\s*<?(\/(?:images|files)\/[^\s)>#?]+)/g)) found.add(m[1]);
+  for (const m of body.matchAll(/(?:src|href)\s*=\s*["']?(\/(?:images|files)\/[^\s"'>#?]+)/gi)) found.add(m[1]);
+  return [...found];
+}
+
+async function missingFiles(body: string, cover: string): Promise<string[]> {
+  const paths = localPaths(body);
+  if (cover) paths.push(cover);
+  const unique = [...new Set(paths)].slice(0, 30);
+  const missing: string[] = [];
+  await Promise.all(
+    unique.map(async (p) => {
+      let file: string;
+      try {
+        file = decodeURI(p);
+      } catch {
+        missing.push(p);
+        return;
+      }
+      if (file.includes('..')) return void missing.push(p);
+      const res = await github(`public${file.split('/').map(encodeURIComponent).join('/')}?ref=${BRANCH}`, { method: 'GET' });
+      if (res.status === 404) missing.push(p);
+      else if (!res.ok) throw new Error(`GitHub read failed: ${res.status}`);
+    }),
+  );
+  return missing.sort();
+}
+
 async function publish(editor: Editor, input: Record<string, unknown>) {
   const title = str(input.title, 150);
   const description = str(input.description, 400);
@@ -142,6 +173,14 @@ async function publish(editor: Editor, input: Record<string, unknown>) {
   const coverOk = (v: unknown): v is string => typeof v === 'string' && /^\/images\/[\w./-]+$/.test(v) && !v.includes('..');
   const image = 'image' in input ? (coverOk(input.image) ? input.image : '') : typeof old.image === 'string' ? old.image : '';
   const imageAlt = 'imageAlt' in input ? str(input.imageAlt, 200) : typeof old.imageAlt === 'string' ? old.imageAlt : '';
+  // Every picture or file on this site that the article points to must really exist,
+  // so a made-up path can never reach readers as a broken picture.
+  const missing = await missingFiles(body, image);
+  if (missing.length) {
+    return json({
+      error: `These pictures or files don't exist yet, so the article wasn't published: ${missing.join(', ')}. Add them with "Add picture" or "Add PDF" under "Edit by hand", or remove them from the text.`,
+    }, 400);
+  }
   if (image) lines.push(`image: ${q(image)}`);
   if (image && imageAlt) lines.push(`imageAlt: ${q(imageAlt)}`);
   if (tags.length) lines.push('tags:', ...tags.map((t) => `  - ${q(t)}`));
