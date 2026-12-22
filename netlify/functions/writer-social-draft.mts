@@ -6,7 +6,7 @@ import type { Config } from '@netlify/functions';
 import { currentEditor } from '../writer/auth.mts';
 import { parse, readFile, validSlug } from '../writer/github.mts';
 import { jobs, type Job } from '../writer/jobs.mts';
-import { articleUrl, NETWORKS, SOCIAL_SYSTEM } from '../writer/social.mts';
+import { articleUrl, enabledNetworks, LABELS, SOCIAL_SYSTEM } from '../writer/social.mts';
 
 const MODEL = process.env.WRITER_MODEL || 'claude-opus-5-6';
 
@@ -37,7 +37,11 @@ export default async (req: Request) => {
     if (meta.draft === true) return fail('This article is hidden. Publish it before writing its social posts.');
     const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 2000) : '';
 
-    const prompt = `Article link: ${articleUrl(body.slug)}
+    const networks = await enabledNetworks();
+    const tag = (n: string) => (n === 'twitter' ? 'x' : n);
+    const prompt = `Write posts for: ${networks.map((n) => `${LABELS[n]} (<${tag(n)}>)`).join(', ')}.
+
+Article link: ${articleUrl(body.slug)}
 Title: ${String(meta.title ?? '')}
 Summary: ${String(meta.description ?? '')}
 Tags: ${Array.isArray(meta.tags) ? meta.tags.join(', ') : ''}
@@ -74,11 +78,11 @@ ${article}
       break;
     }
     const posts: Record<string, string> = {};
-    for (const n of NETWORKS) {
-      const m = text.match(new RegExp(`<${n}>([\\s\\S]*?)</${n}>`));
+    for (const n of networks) {
+      const m = text.match(new RegExp(`<${tag(n)}>([\\s\\S]*?)</${tag(n)}>`));
       posts[n] = m ? m[1].trim() : '';
     }
-    if (!NETWORKS.every((n) => posts[n])) throw new Error('missing posts');
+    if (!networks.every((n) => posts[n])) throw new Error('missing posts');
     job.text = JSON.stringify(posts);
     job.status = 'done';
     job.activity = '';

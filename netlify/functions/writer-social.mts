@@ -6,7 +6,7 @@ import type { Config } from '@netlify/functions';
 import { currentEditor, json, unauthorized } from '../writer/auth.mts';
 import { parse, readFile, validSlug } from '../writer/github.mts';
 import {
-  imageReady, LIMITS, NETWORKS, sendToMetricool, sentStore, shareImages, socialReady, type Network, type SentRecord,
+  enabledNetworks, imageReady, LABELS, LIMITS, sendToMetricool, sentStore, shareImages, socialReady, type Network, type SentRecord,
 } from '../writer/social.mts';
 
 export default async (req: Request) => {
@@ -18,12 +18,13 @@ export default async (req: Request) => {
     const slug = new URL(req.url).searchParams.get('slug');
     if (!validSlug(slug)) return json({ error: 'Bad request' }, 400);
     const images = shareImages(slug);
-    const [share, instagram, sent] = await Promise.all([
+    const [share, instagram, sent, networks] = await Promise.all([
       imageReady(images.share),
       imageReady(images.instagram),
       sentStore().get(slug, { type: 'json' }) as Promise<SentRecord | null>,
+      enabledNetworks(),
     ]);
-    return json({ enabled: true, images, ready: { share, instagram }, sent });
+    return json({ enabled: true, networks, images, ready: { share, instagram }, sent });
   }
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (req.headers.get('sec-fetch-site') === 'cross-site') return json({ error: 'Forbidden' }, 403);
@@ -36,9 +37,11 @@ export default async (req: Request) => {
   if (!validSlug(slug)) return json({ error: 'Bad request' }, 400);
 
   const posts: Partial<Record<Network, string>> = {};
-  for (const n of NETWORKS) {
+  for (const n of await enabledNetworks()) {
     const text = typeof input[n] === 'string' ? (input[n] as string).trim() : '';
-    if (text.length > LIMITS[n]) return json({ error: `The ${n === 'linkedin' ? 'LinkedIn' : n === 'facebook' ? 'Facebook' : 'Instagram'} post is too long (${text.length} of ${LIMITS[n]} characters).` }, 400);
+    // X counts every link as 23 characters.
+    const length = n === 'twitter' ? text.replace(/https?:\/\/\S+/g, 'x'.repeat(23)).length : text.length;
+    if (length > LIMITS[n]) return json({ error: `The ${LABELS[n]} post is too long (${length} of ${LIMITS[n]} characters).` }, 400);
     if (text) posts[n] = text;
   }
   const networks = Object.keys(posts) as Network[];
@@ -55,13 +58,13 @@ export default async (req: Request) => {
 
   const images = shareImages(slug);
   const [share, instagram] = await Promise.all([imageReady(images.share), imageReady(images.instagram)]);
-  if ((posts.facebook && !share) || (posts.instagram && !instagram)) {
+  if (((posts.facebook || posts.twitter) && !share) || (posts.instagram && !instagram)) {
     return json({ error: 'The branded images for this article are still being made. Try again in a few minutes.' }, 409);
   }
 
   const alt = `Latest Solutions blog: ${String(meta.title ?? '')}`.slice(0, 200);
   const when = new Date(Date.now() + 3 * 60_000);
-  const media: Record<Network, string[]> = { linkedin: [], facebook: [images.share], instagram: [images.instagram] };
+  const media: Record<Network, string[]> = { linkedin: [], facebook: [images.share], instagram: [images.instagram], twitter: [images.share] };
   const done: Network[] = [];
   const failed: Network[] = [];
   for (const n of networks) {
@@ -75,7 +78,7 @@ export default async (req: Request) => {
   }
   if (done.length) await store.setJSON(slug, { at: new Date().toISOString(), by: editor.name, networks: done } satisfies SentRecord);
   if (failed.length) {
-    return json({ error: `Metricool didn't accept the ${failed.join(' and ')} post. ${done.length ? `The ${done.join(' and ')} post went through. ` : ''}Please tell FalloW.`, sent: done }, 502);
+    return json({ error: `Metricool didn't accept the ${failed.map((n) => LABELS[n]).join(' and ')} post. ${done.length ? `The ${done.map((n) => LABELS[n]).join(' and ')} post went through. ` : ''}Please tell FalloW.`, sent: done }, 502);
   }
   return json({ sent: done, at: when.toISOString() });
 };
