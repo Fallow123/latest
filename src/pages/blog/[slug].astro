@@ -1,5 +1,6 @@
 ---
 // One page per blog article, from src/content/blog/<slug>.md.
+import { existsSync } from 'node:fs';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getPosts, formatPostDate, liveHost, type Post } from '../../blog';
@@ -13,6 +14,8 @@ const { p } = Astro.props as { p: Post };
 const d = p.data;
 const { Content } = await render(p);
 const host = liveHost(Astro.site);
+// Branded link preview made by scripts/og/render-blog-images.mjs, if there is one; otherwise the cover picture.
+const shareImage = existsSync(`public/images/blog/share/${p.id}.png`) ? `/images/blog/share/${p.id}.png` : d.image;
 
 // Lets Google show the article with its date and author.
 const articleSchema = {
@@ -23,11 +26,11 @@ const articleSchema = {
   datePublished: d.date.toISOString(),
   author: { '@type': d.author === 'Latest Solutions' ? 'Organization' : 'Person', name: d.author },
   publisher: { '@type': 'Organization', name: 'Latest Solutions', url: 'https://www.latestsolutions.io' },
-  ...(d.image && { image: new URL(d.image, host).href }),
+  ...(shareImage && { image: new URL(shareImage, host).href }),
 };
 ---
 
-<Base title={`${d.title} | Latest Solutions Blog`} description={d.description} image={d.image} type="article">
+<Base title={`${d.title} | Latest Solutions Blog`} description={d.description} image={shareImage} type="article">
   <section class="hero post-hero">
     <div class="container">
       <div class="hero-text">
