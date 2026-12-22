@@ -10,9 +10,10 @@ import { currentEditor, json, unauthorized, type Editor } from '../writer/auth.m
 const REPO = process.env.BLOG_REPO || 'Fallow123/latest';
 const BRANCH = process.env.BLOG_BRANCH || 'main';
 const DIR = 'src/content/blog';
+const API = process.env.BLOG_GITHUB_API || 'https://api.github.com'; // overridable for local testing
 
 async function github(path: string, init: RequestInit = {}) {
-  return fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+  return fetch(`${API}/repos/${REPO}/contents/${path}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${process.env.BLOG_GITHUB_TOKEN}`,
@@ -107,8 +108,12 @@ async function publish(editor: Editor, input: Record<string, unknown>) {
   const title = str(input.title, 150);
   const description = str(input.description, 400);
   const body = str(input.body, 100_000)
-    // Articles are Markdown; scripts and embedded frames are never allowed.
-    .replace(/<\s*(script|iframe|object|embed|style)\b[\s\S]*?(<\s*\/\s*\1\s*>|$)/gi, '');
+    // Articles are Markdown. Scripts, frames, forms and inline event handlers are never allowed.
+    .replace(/<\s*(script|iframe|object|embed|style|svg|math|form)\b[\s\S]*?(<\s*\/\s*\1\s*>|$)/gi, '')
+    .replace(/<\s*(script|iframe|object|embed|style|svg|math|form|link|meta|base)\b[^>]*>/gi, '')
+    .replace(/(<[^>]*?)\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '$1')
+    .replace(/(<[^>]*?(?:href|src)\s*=\s*["']?)\s*javascript:/gi, '$1#')
+    .replace(/\]\(\s*javascript:/gi, '](#');
   if (!title || !description || body.length < 50) {
     return json({ error: 'The article needs a title, a summary and some text before it can be published.' }, 400);
   }

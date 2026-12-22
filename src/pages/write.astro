@@ -2,7 +2,7 @@
 // The article writer: team members sign in, chat with Claude to write a blog
 // article, then publish it (or delete one) straight to the live blog.
 // Server side: netlify/functions/writer-*.mts. Set-up: see the README.
-import '../styles/global.css';
+// A light, self-contained editing screen: it doesn't use the site's dark theme.
 ---
 
 <!doctype html>
@@ -482,15 +482,28 @@ import '../styles/global.css';
     </script>
 
     <style is:global>
+      body.writer {
+        --navy: #03233c; --navy-2: #033f63; --accent: #5cb06c; --accent-dark: #24646c; --ink: #2a3644; --muted: #5b6676;
+        --line: #e6ebf1; --bg-soft: #f5f8fa; --tint: #eaf4ef; --radius: 18px;
+        --shadow-sm: 0 1px 2px rgba(3, 35, 60, 0.05), 0 2px 8px rgba(3, 35, 60, 0.04);
+        --shadow: 0 2px 4px rgba(3, 35, 60, 0.04), 0 18px 40px -12px rgba(3, 35, 60, 0.16);
+        --font-head: 'Poppins', system-ui, sans-serif; --font-body: 'Open Sans', system-ui, sans-serif;
+        margin: 0; font-family: var(--font-body); color: var(--ink); line-height: 1.7; -webkit-font-smoothing: antialiased;
+      }
+      .writer *, .writer *::before, .writer *::after { box-sizing: border-box; }
+      .writer a { color: var(--accent-dark); }
+      .writer h1, .writer h2, .writer h3, .writer h4 { font-family: var(--font-head); line-height: 1.2; margin: 0 0 0.6em; color: var(--navy); }
+      .writer p { margin: 0 0 1em; }
+      .w-preview h3 { font-size: 1.15rem; }
       body.writer { background: var(--bg-soft); min-height: 100vh; display: flex; flex-direction: column; }
       .w-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; background: var(--navy); color: #fff; flex-wrap: wrap; }
-      .w-brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--font-head); font-weight: 600; }
+      .writer .w-brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--font-head); font-weight: 600; }
       .w-brand span { font-weight: 500; color: #9fd3ad; }
       .w-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .w-nav[hidden] { display: none; }
       .w-who { color: #c9d4e3; font-size: 0.9rem; margin: 0 6px; }
       .w-top .w-btn.ghost { color: #fff; border-color: rgba(255, 255, 255, 0.25); }
-      .w-btn { font: 600 0.9rem var(--font-head); border: 1px solid transparent; background: var(--accent-dark); color: #fff; padding: 9px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-block; }
+      .w-btn { white-space: nowrap; font: 600 0.9rem var(--font-head); border: 1px solid transparent; background: var(--accent-dark); color: #fff; padding: 9px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-block; }
       .w-btn:hover { filter: brightness(1.1); }
       .w-btn:disabled { opacity: 0.5; cursor: default; }
       .w-btn.ghost { background: transparent; color: var(--navy); border-color: var(--line); }
