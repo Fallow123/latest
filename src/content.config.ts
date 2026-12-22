@@ -93,6 +93,23 @@ const webinars = defineCollection({
   }),
 });
 
+// Every Markdown file in src/content/blog becomes an article at /blog/<file-name>.
+// Articles are also edited in the browser with Pages CMS (settings in .pages.yml at the repo root).
+// Set `draft: true` to hide an article from the site, the blog list and the RSS feed.
+const blog = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(), // one or two lines for Google, the blog list and social previews
+    date: z.coerce.date(),
+    author: z.string().default('Latest Solutions'),
+    image: z.string().optional(), // cover picture, path under /public (e.g. /images/blog/photo.jpg)
+    imageAlt: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
 const home = defineCollection({
   loader: glob({ pattern: 'home.md', base: './src/content' }),
   schema: z.object({
@@ -110,4 +127,4 @@ const home = defineCollection({
   }),
 });
 
-export const collections = { pages, webinars, home };
+export const collections = { pages, webinars, blog, home };

@@ -1,0 +1,74 @@
+# Pages CMS (https://app.pagescms.org): the browser editor for the blog.
+# Editors invited by email can only see and change what is listed here:
+# the blog articles and the blog pictures. Saving publishes straight to the live site.
+media:
+  - name: blog_images
+    label: Blog images
+    input: public/images/blog
+    output: /images/blog
+    categories: [image]
+    rename: safe
+    maxsize: 5MB
+
+settings:
+  commit:
+    identity: user
+
+content:
+  - name: blog
+    label: Blog articles
+    icon: News01
+    type: collection
+    path: src/content/blog
+    filename: '{primary}.md'
+    create:
+      label: New article
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Summary
+        description: One or two sentences. Shown on the blog page, in Google and in social media previews.
+        type: text
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: author
+        label: Author
+        type: string
+        default: Latest Solutions
+      - name: image
+        label: Cover picture
+        description: Optional. A wide picture (about 1200 x 630) works best for social media.
+        type: image
+        options:
+          media: blog_images
+      - name: imageAlt
+        label: Cover picture description
+        description: A few words describing the picture, for screen readers.
+        type: string
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: draft
+        label: Draft (hide from the site)
+        description: Leave off to publish as soon as you save. Turn on to keep the article hidden.
+        type: boolean
+        default: false
+      - name: body
+        label: Article
+        type: rich-text
+        options:
+          media: blog_images

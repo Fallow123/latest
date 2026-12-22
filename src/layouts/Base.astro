@@ -10,8 +10,10 @@ interface Props {
   title: string;
   description: string;
   contactForm?: boolean;
+  image?: string; // link preview picture (path under /public); defaults to the site's og-image
+  type?: 'website' | 'article';
 }
-const { title, description, contactForm = true } = Astro.props;
+const { title, description, contactForm = true, image, type = 'website' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Link previews use the host the page is actually served from (Netlify sets URL / DEPLOY_PRIME_URL),
 // so they work on the Netlify site and deploy previews before the domain switch.
@@ -19,7 +21,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const env = process.env;
 const host = (env.CONTEXT === 'production' ? env.URL : env.DEPLOY_PRIME_URL) ?? env.URL ?? Astro.site;
 const pageUrl = new URL(Astro.url.pathname, host).href;
-const ogImage = new URL('/og-image.png?v=2', host).href; // source: scripts/og/og-image.html
+const ogImage = new URL(image ?? '/og-image.png?v=2', host).href; // default source: scripts/og/og-image.html
 ---
 
 <!doctype html>
@@ -32,13 +34,13 @@ const ogImage = new URL('/og-image.png?v=2', host).href; // source: scripts/og/o
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:site_name" content="Latest Solutions" />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Latest Solutions: IT consultancy from experienced solution architects. Ivanti Premier Partner, NetDocuments and TeamDynamix Certified Partner." />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    {!image && <meta property="og:image:alt" content="Latest Solutions: IT consultancy from experienced solution architects. Ivanti Premier Partner, NetDocuments and TeamDynamix Certified Partner." />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -46,6 +48,7 @@ const ogImage = new URL('/og-image.png?v=2', host).href; // source: scripts/og/o
     <!-- Marks that JavaScript runs, so scroll animations only hide content when they can show it again. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Latest Solutions blog" href="/blog/rss.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
