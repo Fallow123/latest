@@ -1,0 +1,48 @@
+---
+// The blog list. Articles live in src/content/blog (editable in Pages CMS); helpers in src/blog.ts.
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatPostDate } from '../../blog';
+
+const posts = await getPosts();
+---
+
+<Base
+  title="Blog | Latest Solutions"
+  description="Practical articles on Ivanti, NetDocuments, TeamDynamix and running IT well, from the Latest Solutions team."
+  contactForm={false}
+>
+  <section class="hero">
+    <div class="container">
+      <div class="hero-text">
+        <p class="eyebrow">Blog</p>
+        <h1>Insights from the field</h1>
+        <p class="lead">Practical advice on Ivanti, NetDocuments, TeamDynamix and running IT well, from people who implement them every day.</p>
+        <div class="hero-actions">
+          <a class="btn btn-outline" href="/blog/rss.xml">Follow by RSS</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {posts.length === 0 && <p class="reveal">New articles are on the way. Check back soon.</p>}
+      <div class="posts stagger">
+        {
+          posts.map((p) => (
+            <a class="card card-link post-card reveal" href={`/blog/${p.id}`}>
+              {p.data.image && <img class="post-cover" src={p.data.image} alt={p.data.imageAlt ?? ''} loading="lazy" />}
+              <span class="post-meta">
+                {formatPostDate(p)}
+                {p.data.draft && <span class="post-draft">Draft</span>}
+              </span>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.description}</p>
+              <span class="more">Read the article →</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

@@ -109,6 +109,7 @@ export const nav: NavItem[] = [
     ],
   },
   { label: 'Partners', href: '/partners' },
+  { label: 'Blog', href: '/blog' },
   { label: 'About', href: '/about' },
 ];
 
