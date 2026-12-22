@@ -1,11 +1,12 @@
 // Sign in, check who is signed in, and sign out of the article writer (/write).
 import type { Config } from '@netlify/functions';
 import { checkPassword, clearCookie, currentEditor, json, sessionCookie, writerReady } from '../writer/auth.mts';
+import { socialReady } from '../writer/social.mts';
 
 export default async (req: Request) => {
   if (req.method === 'GET') {
     const editor = currentEditor(req);
-    return json({ ready: writerReady(), editor: editor ? { email: editor.email, name: editor.name } : null });
+    return json({ ready: writerReady(), social: socialReady(), editor: editor ? { email: editor.email, name: editor.name } : null });
   }
   if (req.method === 'DELETE') return json({ ok: true }, 200, { 'Set-Cookie': clearCookie() });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);

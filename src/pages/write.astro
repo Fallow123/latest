@@ -110,6 +110,34 @@
       <ul class="w-posts" id="post-list"><li class="w-muted">Loading…</li></ul>
     </dialog>
 
+
+    <dialog class="w-dialog w-social" id="social">
+      <div class="w-dialog-head">
+        <h2>Social posts</h2>
+        <button type="button" class="w-btn ghost" id="close-social" aria-label="Close">Close</button>
+      </div>
+      <p class="w-muted" id="social-title"></p>
+      <div class="w-social-images">
+        <figure><img id="social-img-share" alt="LinkedIn and Facebook picture" hidden /><figcaption>LinkedIn link preview and Facebook</figcaption><p class="w-muted" id="social-img-share-wait">Being made, ready a few minutes after publishing.</p></figure>
+        <figure><img id="social-img-instagram" alt="Instagram picture" hidden /><figcaption>Instagram</figcaption><p class="w-muted" id="social-img-instagram-wait">Being made, ready a few minutes after publishing.</p></figure>
+      </div>
+      <div class="w-social-write">
+        <input id="social-notes" placeholder="Anything the posts should mention or avoid? (optional)" />
+        <button type="button" class="w-btn ghost" id="social-write">Write the posts</button>
+      </div>
+      <p class="w-status" id="social-activity" role="status"></p>
+      <div id="social-posts" hidden>
+        <label>LinkedIn <textarea id="post-linkedin" rows="9"></textarea></label>
+        <label>Facebook <textarea id="post-facebook" rows="5"></textarea></label>
+        <label>Instagram <textarea id="post-instagram" rows="8"></textarea></label>
+        <p class="w-muted">Edit anything you like. Clear a box to skip that network.</p>
+      </div>
+      <div class="w-social-foot">
+        <p class="w-status" id="social-status" role="status"></p>
+        <button type="button" class="w-btn" id="social-approve" disabled>Approve and post</button>
+      </div>
+    </dialog>
+
     <script>
       import { marked } from 'marked';
 
@@ -347,6 +375,17 @@
           status.innerHTML = draft
             ? `Saved as hidden. It won’t show on the blog until you publish it.`
             : `Published! It will be live in about two minutes at <a href="${data.url}" target="_blank">${data.url}</a>.`;
+          if (!draft && socialEnabled) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'w-btn small';
+            btn.textContent = 'Social posts';
+            btn.style.marginLeft = '8px';
+            const slug = data.slug as string;
+            const title = d.title;
+            btn.addEventListener('click', () => openSocial(slug, title));
+            status.append(btn);
+          }
         } catch (error) {
           status.textContent = (error as Error).message || 'Could not save. Please try again.';
         } finally {
@@ -372,9 +411,14 @@
           const li = document.createElement('li');
           li.innerHTML = `<div><strong>${escapeHtml(p.title)}</strong><span class="w-muted">${escapeHtml(p.date)}${p.draft ? ' · hidden' : ''}</span></div>
             <div class="w-row"><a class="w-btn ghost" href="/blog/${p.slug}" target="_blank">View</a>
+            ${socialEnabled && !p.draft ? '<button type="button" class="w-btn ghost" data-social>Social posts</button>' : ''}
             <button type="button" class="w-btn ghost" data-edit>Edit with Claude</button>
             <button type="button" class="w-btn danger" data-delete>Delete</button></div>`;
           li.querySelector('[data-edit]')!.addEventListener('click', () => loadPost(p.slug));
+          li.querySelector('[data-social]')?.addEventListener('click', () => {
+            ($('posts') as HTMLDialogElement).close();
+            openSocial(p.slug, p.title);
+          });
           li.querySelector('[data-delete]')!.addEventListener('click', async (e) => {
             if (!confirm(`Delete “${p.title}” from the blog? This can’t be undone here.`)) return;
             (e.target as HTMLButtonElement).disabled = true;
@@ -416,6 +460,143 @@
         $('publish-status').textContent = '';
         bubble('assistant', render(`I've loaded **${escapeHtml(state.draft.title)}**. What would you like to change?`));
       }
+
+
+      // ---------- Social posts (shown only when Metricool is connected) ----------
+      let socialEnabled = false;
+      let socialSlug = '';
+      let socialTimer = 0;
+      const NETS = ['linkedin', 'facebook', 'instagram'] as const;
+      const socialKey = (slug: string) => `ls-writer-social-${slug}`;
+
+      function saveSocialDrafts() {
+        if (!socialSlug) return;
+        const posts = Object.fromEntries(NETS.map((n) => [n, ($(`post-${n}`) as HTMLTextAreaElement).value]));
+        localStorage.setItem(socialKey(socialSlug), JSON.stringify(posts));
+      }
+
+      function showSocialPosts(posts: Record<string, string> | null) {
+        $('social-posts').hidden = !posts;
+        for (const n of NETS) ($(`post-${n}`) as HTMLTextAreaElement).value = posts?.[n] ?? '';
+        ($('social-approve') as HTMLButtonElement).disabled = !posts;
+      }
+
+      async function refreshSocial() {
+        const slug = socialSlug;
+        const res = await fetch(`/api/writer/social?slug=${encodeURIComponent(slug)}`);
+        if (res.status === 401) return signedOut();
+        const data = await res.json();
+        if (slug !== socialSlug || !data.enabled) return;
+        for (const kind of ['share', 'instagram'] as const) {
+          const img = $(`social-img-${kind}`) as HTMLImageElement;
+          if (data.ready?.[kind]) img.src = `${data.images[kind]}?v=${Date.now()}`;
+          img.hidden = !data.ready?.[kind];
+          $(`social-img-${kind}-wait`).hidden = Boolean(data.ready?.[kind]);
+        }
+        if (data.sent) {
+          $('social-status').textContent = `Already posted on ${new Date(data.sent.at).toLocaleString()} by ${data.sent.by} (${data.sent.networks.join(', ')}).`;
+          ($('social-approve') as HTMLButtonElement).disabled = true;
+          ($('social-write') as HTMLButtonElement).disabled = true;
+          return;
+        }
+        // Keep checking until the images are live.
+        if (!(data.ready?.share && data.ready?.instagram)) socialTimer = window.setTimeout(refreshSocial, 20_000);
+      }
+
+      function openSocial(slug: string, title: string) {
+        window.clearTimeout(socialTimer);
+        socialSlug = slug;
+        $('social-title').textContent = title;
+        $('social-status').textContent = '';
+        $('social-activity').textContent = '';
+        ($('social-write') as HTMLButtonElement).disabled = false;
+        let saved: Record<string, string> | null = null;
+        try {
+          saved = JSON.parse(localStorage.getItem(socialKey(slug)) ?? 'null');
+        } catch {}
+        showSocialPosts(saved);
+        for (const kind of ['share', 'instagram']) {
+          ($(`social-img-${kind}`) as HTMLImageElement).hidden = true;
+          $(`social-img-${kind}-wait`).hidden = false;
+        }
+        ($('social') as HTMLDialogElement).showModal();
+        refreshSocial();
+      }
+
+      $('close-social').addEventListener('click', () => {
+        window.clearTimeout(socialTimer);
+        ($('social') as HTMLDialogElement).close();
+      });
+      for (const n of NETS) $(`post-${n}`).addEventListener('input', saveSocialDrafts);
+
+      $('social-write').addEventListener('click', async () => {
+        const slug = socialSlug;
+        const btn = $('social-write') as HTMLButtonElement;
+        btn.disabled = true;
+        ($('social-approve') as HTMLButtonElement).disabled = true;
+        const activity = $('social-activity');
+        activity.textContent = 'Starting…';
+        const jobId = crypto.randomUUID();
+        try {
+          const start = await fetch('/api/writer/social/draft', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jobId, slug, notes: ($('social-notes') as HTMLInputElement).value }),
+          });
+          if (start.status === 401) return signedOut();
+          for (let i = 0; i < 300; i++) {
+            await new Promise((r) => setTimeout(r, 2000));
+            const res = await fetch(`/api/writer/job?id=${jobId}`);
+            if (res.status === 401) return signedOut();
+            const job = await res.json();
+            if (job.status === 'running' || job.status === 'waiting') {
+              activity.textContent = job.activity || 'Working…';
+              continue;
+            }
+            if (job.status === 'error') throw new Error(job.error);
+            if (slug !== socialSlug) return;
+            showSocialPosts(JSON.parse(job.text));
+            saveSocialDrafts();
+            activity.textContent = 'Here are the posts. Check them, edit if needed, then approve.';
+            return;
+          }
+          throw new Error('This is taking too long. Please try again.');
+        } catch (error) {
+          activity.textContent = (error as Error).message || 'Something went wrong. Please try again.';
+          ($('social-approve') as HTMLButtonElement).disabled = $('social-posts').hidden;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('social-approve').addEventListener('click', async () => {
+        const posts = Object.fromEntries(NETS.map((n) => [n, ($(`post-${n}`) as HTMLTextAreaElement).value.trim()]));
+        const networks = NETS.filter((n) => posts[n]).map((n) => (n === 'linkedin' ? 'LinkedIn' : n === 'facebook' ? 'Facebook' : 'Instagram'));
+        if (!networks.length) return;
+        if (!confirm(`Post to ${networks.join(', ')} now? This can’t be undone here.`)) return;
+        const btn = $('social-approve') as HTMLButtonElement;
+        const status = $('social-status');
+        btn.disabled = true;
+        status.textContent = 'Sending…';
+        try {
+          const res = await fetch('/api/writer/social', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug: socialSlug, ...posts }),
+          });
+          if (res.status === 401) return signedOut();
+          const data = await res.json();
+          if (!res.ok) {
+            if (!data.sent) btn.disabled = false;
+            throw new Error(data.error);
+          }
+          localStorage.removeItem(socialKey(socialSlug));
+          status.textContent = `Approved. ${networks.join(', ')} will go out in about three minutes.`;
+          ($('social-write') as HTMLButtonElement).disabled = true;
+        } catch (error) {
+          status.textContent = (error as Error).message || 'Could not send. Please try again.';
+        }
+      });
 
       // ---------- Sign-in ----------
       function show(id: string) {
@@ -620,7 +801,10 @@
 
       fetch('/api/writer/session')
         .then((r) => r.json())
-        .then((data) => (data.editor ? signedIn(data.editor) : show(data.ready ? 'login' : 'not-ready')))
+        .then((data) => {
+          socialEnabled = data.social === true;
+          data.editor ? signedIn(data.editor) : show(data.ready ? 'login' : 'not-ready');
+        })
         .catch(() => show('not-ready'));
     </script>
 
@@ -706,6 +890,18 @@
       .w-posts li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
       .w-posts li > div:first-child { display: grid; }
       .w-row { display: flex; gap: 6px; }
+      .w-social { width: min(860px, 100% - 32px); }
+      .w-social-images { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; margin: 12px 0; align-items: start; }
+      .w-social-images figure { margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+      .w-social-images img { width: 100%; height: auto; border-radius: 8px; display: block; }
+      .w-social-images img[hidden] { display: none; }
+      .w-social-images figcaption { font: 600 0.85rem var(--font-head); color: var(--navy); margin-top: 6px; }
+      .w-social-write { display: flex; gap: 8px; }
+      #social-posts { display: grid; gap: 10px; margin-top: 8px; }
+      #social-posts[hidden] { display: none; }
+      #social-posts label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+      .w-social-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+      .w-social-foot .w-status { flex: 1; }
       @media (max-width: 860px) {
         .w-app { grid-template-columns: 1fr; grid-template-rows: auto; }
         body.writer { height: auto; overflow: visible; }
