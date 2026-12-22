@@ -52,6 +52,8 @@ It needs these environment variables in Netlify (Site configuration > Environmen
 | `ANTHROPIC_API_KEY` | Already set for the site chatbot. |
 | `WRITER_MODEL` | Optional. Defaults to `claude-opus-5-6`. |
 
+In **Edit by hand**, editors can add a cover picture, pictures in the text and PDFs (up to 4 MB; big photos are scaled down first). Uploads are saved to `public/images/blog/uploads` and `public/files/blog` with `[skip ci]`, so they go live with the next published article.
+
 The server code is in `netlify/functions/writer-*.mts` and `netlify/writer/`. Claude's replies run as a background function and the page polls for progress (kept for a few minutes in Netlify Blobs), so long articles aren't cut off.
 
 ## Running it locally

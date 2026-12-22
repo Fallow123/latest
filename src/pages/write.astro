@@ -78,7 +78,25 @@
           <label>Summary <span class="w-muted">(blog list, Google and social previews)</span><textarea name="description" rows="2" maxlength="400"></textarea></label>
           <label>Tags <span class="w-muted">(separated by commas)</span><input name="tags" /></label>
           <label>Author <input name="author" maxlength="80" placeholder="Latest Solutions" /></label>
-          <label>Article <span class="w-muted">(Markdown)</span><textarea name="body" rows="18"></textarea></label>
+          <div class="w-cover">
+            <span class="w-label">Cover picture <span class="w-muted">(optional: shown at the top of the article and on the blog page)</span></span>
+            <img id="cover-img" alt="" hidden />
+            <div class="w-row">
+              <button type="button" class="w-btn ghost" id="cover-add">Upload cover picture</button>
+              <button type="button" class="w-btn danger" id="cover-remove" hidden>Remove</button>
+            </div>
+            <input name="imageAlt" maxlength="200" placeholder="Describe the cover picture in a few words (for screen readers)" hidden />
+          </div>
+          <div class="w-label-row">
+            <span class="w-label">Article <span class="w-muted">(Markdown)</span></span>
+            <div class="w-row">
+              <button type="button" class="w-btn ghost small" id="add-picture">Add picture</button>
+              <button type="button" class="w-btn ghost small" id="add-pdf">Add PDF</button>
+            </div>
+          </div>
+          <p class="w-muted" id="upload-status" role="status"></p>
+          <textarea name="body" rows="18" aria-label="Article"></textarea>
+          <input type="file" id="file-input" hidden />
         </form>
       </section>
     </main>
@@ -96,7 +114,7 @@
       import { marked } from 'marked';
 
       type Msg = { role: 'user' | 'assistant'; content: string; display?: string };
-      type Draft = { title: string; description: string; tags: string[]; author: string; body: string };
+      type Draft = { title: string; description: string; tags: string[]; author: string; body: string; image?: string; imageAlt?: string };
       type State = { messages: Msg[]; draft: Draft | null; slug: string | null; editedByHand: boolean };
 
       const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -110,7 +128,9 @@
       let busy = false;
 
       // ---------- Safe Markdown rendering (no scripts, only safe links) ----------
-      const ALLOWED = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'A', 'CODE', 'PRE', 'BLOCKQUOTE', 'BR', 'HR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'DEL']);
+      // Files uploaded this session show from memory until the site redeploys with them.
+      const localFiles = new Map<string, string>();
+      const ALLOWED = new Set(['IMG', 'P', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'A', 'CODE', 'PRE', 'BLOCKQUOTE', 'BR', 'HR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'DEL']);
       function render(md: string) {
         const doc = new DOMParser().parseFromString(`<div>${marked.parse(md, { async: false }) as string}</div>`, 'text/html');
         const root = doc.body.firstElementChild!;
@@ -122,7 +142,11 @@
             }
             for (const attr of [...child.attributes]) {
               const href = attr.value.trim();
-              const ok = child.tagName === 'A' && attr.name === 'href' && /^(https?:|mailto:|\/|#)/i.test(href);
+              const ok =
+                (child.tagName === 'A' && attr.name === 'href' && /^(https?:|mailto:|\/|#)/i.test(href)) ||
+                (child.tagName === 'IMG' && attr.name === 'src' && /^(https:|\/)/i.test(href)) ||
+                (child.tagName === 'IMG' && attr.name === 'alt');
+              if (ok && child.tagName === 'IMG' && attr.name === 'src' && localFiles.has(href)) attr.value = localFiles.get(href)!;
               if (!ok) child.removeAttribute(attr.name);
             }
             if (child.tagName === 'A' && /^https?:/i.test(child.getAttribute('href') ?? '')) {
@@ -160,6 +184,8 @@
           tags: tags ? tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
           author: previous?.author ?? '',
           body,
+          image: previous?.image,
+          imageAlt: previous?.imageAlt,
         };
       }
 
@@ -211,15 +237,23 @@
           preview.innerHTML = '<p class="w-muted">Your article will appear here as Claude writes it.</p>';
         } else {
           const tags = d.tags.length ? `<p class="w-tags">${d.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</p>` : '';
-          preview.innerHTML = `<h1>${escapeHtml(d.title || 'Untitled')}</h1><p class="w-lede">${escapeHtml(d.description)}</p>${tags}${render(d.body)}`;
+          const cover = d.image ? `<img class="w-cover-preview" src="${escapeHtml(localFiles.get(d.image) ?? d.image)}" alt="${escapeHtml(d.imageAlt ?? '')}" />` : '';
+          preview.innerHTML = `${cover}<h1>${escapeHtml(d.title || 'Untitled')}</h1><p class="w-lede">${escapeHtml(d.description)}</p>${tags}${render(d.body)}`;
           if (document.activeElement?.closest('#edit') == null) {
             (form.elements.namedItem('title') as HTMLInputElement).value = d.title;
             (form.elements.namedItem('description') as HTMLTextAreaElement).value = d.description;
             (form.elements.namedItem('tags') as HTMLInputElement).value = d.tags.join(', ');
             (form.elements.namedItem('author') as HTMLInputElement).value = d.author;
             (form.elements.namedItem('body') as HTMLTextAreaElement).value = d.body;
+            (form.elements.namedItem('imageAlt') as HTMLInputElement).value = d.imageAlt ?? '';
           }
         }
+        const coverImg = $('cover-img') as HTMLImageElement;
+        coverImg.hidden = !d?.image;
+        if (d?.image) coverImg.src = localFiles.get(d.image) ?? d.image;
+        $('cover-remove').hidden = !d?.image;
+        (form.elements.namedItem('imageAlt') as HTMLInputElement).hidden = !d?.image;
+        $('cover-add').textContent = d?.image ? 'Replace cover picture' : 'Upload cover picture';
         $('draft-label').textContent = d ? (state.slug ? `Editing /blog/${state.slug}` : 'New article') : 'No draft yet';
         ($('publish') as HTMLButtonElement).disabled = !d || busy;
         ($('save-draft') as HTMLButtonElement).disabled = !d || busy;
@@ -303,7 +337,7 @@
           const res = await fetch('/api/writer/posts', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...d, slug: state.slug, draft }),
+            body: JSON.stringify({ ...d, image: d.image ?? '', imageAlt: d.imageAlt ?? '', slug: state.slug, draft }),
           });
           if (res.status === 401) return signedOut();
           const data = await res.json();
@@ -371,6 +405,8 @@
           tags: Array.isArray(m.tags) ? m.tags.map(String) : [],
           author: String(m.author ?? ''),
           body: data.body,
+          image: typeof m.image === 'string' ? m.image : undefined,
+          imageAlt: typeof m.imageAlt === 'string' ? m.imageAlt : undefined,
         };
         state.editedByHand = true; // so Claude gets the article with the first message
         persist();
@@ -423,6 +459,111 @@
         show('login');
       });
 
+      // ---------- Pictures and PDFs ----------
+      const MAX_SIDE = 2000;
+      // Large photos are scaled down in the browser so uploads stay quick and under the 4 MB limit.
+      async function shrink(file: File): Promise<Blob> {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+        if (scale === 1 && file.size < 1.5 * 1024 * 1024) return file;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, type, 0.85));
+        return blob && blob.size < file.size ? blob : file;
+      }
+
+      const toBase64 = (blob: Blob) =>
+        new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        });
+
+      function pickFile(accept: string): Promise<File | null> {
+        const input = $('file-input') as HTMLInputElement;
+        input.accept = accept;
+        input.value = '';
+        return new Promise((resolve) => {
+          input.onchange = () => resolve(input.files?.[0] ?? null);
+          input.click();
+        });
+      }
+
+      async function upload(accept: string): Promise<{ url: string; name: string } | null> {
+        const file = await pickFile(accept);
+        if (!file) return null;
+        const status = $('upload-status');
+        status.textContent = `Uploading ${file.name}…`;
+        try {
+          const blob = await shrink(file);
+          if (blob.size > 4 * 1024 * 1024) throw new Error('That file is too big. The limit is 4 MB.');
+          const type = blob.type || file.type;
+          const res = await fetch('/api/writer/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: file.name, type, data: await toBase64(blob) }),
+          });
+          if (res.status === 401) {
+            signedOut();
+            return null;
+          }
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          localFiles.set(data.url, URL.createObjectURL(blob));
+          status.textContent = `Added ${file.name}. It goes live with the next publish.`;
+          return { url: data.url, name: file.name.replace(/\.[^.]*$/, '') };
+        } catch (error) {
+          status.textContent = (error as Error).message || 'Upload failed. Please try again.';
+          return null;
+        }
+      }
+
+      function ensureDraft() {
+        state.draft ??= { title: '', description: '', tags: [], author: '', body: '' };
+        return state.draft;
+      }
+
+      function insertIntoBody(text: string) {
+        const box = ($('edit') as HTMLFormElement).elements.namedItem('body') as HTMLTextAreaElement;
+        const at = box.selectionStart ?? box.value.length;
+        const before = box.value.slice(0, at);
+        const after = box.value.slice(at);
+        const pad = (s: string) => (s && !s.endsWith('\n\n') ? (s.endsWith('\n') ? '\n' : '\n\n') : '');
+        box.value = before + pad(before) + text + '\n\n' + after.replace(/^\n+/, '');
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      $('add-picture').addEventListener('click', async () => {
+        const up = await upload('image/jpeg,image/png,image/webp,image/gif');
+        if (up) insertIntoBody(`![${up.name.replace(/[-_]+/g, ' ')}](${up.url})`);
+      });
+      $('add-pdf').addEventListener('click', async () => {
+        const up = await upload('application/pdf');
+        if (up) insertIntoBody(`[Download the PDF: ${up.name.replace(/[-_]+/g, ' ')}](${up.url})`);
+      });
+      $('cover-add').addEventListener('click', async () => {
+        const up = await upload('image/jpeg,image/png,image/webp');
+        if (!up) return;
+        const d = ensureDraft();
+        d.image = up.url;
+        d.imageAlt ||= up.name.replace(/[-_]+/g, ' ');
+        state.editedByHand = true;
+        persist();
+        renderDraft();
+      });
+      $('cover-remove').addEventListener('click', () => {
+        if (!state.draft) return;
+        state.draft.image = undefined;
+        state.draft.imageAlt = undefined;
+        persist();
+        renderDraft();
+      });
+
       // ---------- Wiring ----------
       $('compose').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -447,6 +588,8 @@
           tags: v('tags').split(',').map((t) => t.trim()).filter(Boolean),
           author: v('author'),
           body: v('body'),
+          image: state.draft?.image,
+          imageAlt: state.draft?.image ? v('imageAlt') : undefined,
         };
         state.editedByHand = true;
         persist();
@@ -541,6 +684,18 @@
       .w-lede { color: var(--muted); font-size: 1.05rem; }
       .w-tags { display: flex; gap: 6px; flex-wrap: wrap; }
       .w-tags span { font-size: 0.8rem; background: var(--bg-soft); border: 1px solid var(--line); padding: 2px 10px; border-radius: 999px; }
+      .w-label { font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+      .w-label-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .w-cover { display: grid; gap: 8px; padding: 12px; border: 1px dashed #cfd8e3; border-radius: 12px; }
+      .w-cover img { max-height: 160px; width: auto; border-radius: 8px; }
+      .w-cover img[hidden], .w-cover input[hidden] { display: none; }
+      .w-cover-preview { width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 16px; }
+      .w-preview img { max-width: 100%; height: auto; border-radius: 8px; }
+      .w-btn[hidden] { display: none; }
+      .w-edit textarea { flex-shrink: 0; }
+      .w-edit textarea[name="body"] { min-height: 420px; }
+      .w-edit textarea[name="description"] { min-height: 64px; }
+      .w-btn.small { padding: 5px 12px; font-size: 0.8rem; }
       .w-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
       .w-status { margin: 0 auto 0 0; font-size: 0.9rem; color: var(--muted); }
       .w-dialog { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); width: min(720px, 100% - 32px); padding: 24px; }

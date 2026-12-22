@@ -123,7 +123,7 @@ async function publish(editor: Editor, input: Record<string, unknown>) {
     .slice(0, 8);
   const draft = input.draft === true;
 
-  // Updating an existing article keeps its address, date and cover picture.
+  // Updating an existing article keeps its address and date.
   let slug = validSlug(input.slug) ? input.slug : '';
   let existing = slug ? await readFile(slug) : null;
   if (slug && !existing) return json({ error: 'That article no longer exists. Publish it as a new article instead.' }, 409);
@@ -138,8 +138,12 @@ async function publish(editor: Editor, input: Record<string, unknown>) {
   const author = str(input.author, 80) || (typeof old.author === 'string' ? old.author : 'Latest Solutions');
 
   const lines = ['---', `title: ${q(title)}`, `description: ${q(description)}`, `date: ${date}`, `author: ${q(author)}`];
-  if (typeof old.image === 'string' && old.image) lines.push(`image: ${q(old.image)}`);
-  if (typeof old.imageAlt === 'string' && old.imageAlt) lines.push(`imageAlt: ${q(old.imageAlt)}`);
+  // Cover picture: from the writer if it sent one (an empty value removes it), otherwise the existing one.
+  const coverOk = (v: unknown): v is string => typeof v === 'string' && /^\/images\/[\w./-]+$/.test(v) && !v.includes('..');
+  const image = 'image' in input ? (coverOk(input.image) ? input.image : '') : typeof old.image === 'string' ? old.image : '';
+  const imageAlt = 'imageAlt' in input ? str(input.imageAlt, 200) : typeof old.imageAlt === 'string' ? old.imageAlt : '';
+  if (image) lines.push(`image: ${q(image)}`);
+  if (image && imageAlt) lines.push(`imageAlt: ${q(imageAlt)}`);
   if (tags.length) lines.push('tags:', ...tags.map((t) => `  - ${q(t)}`));
   lines.push(`draft: ${draft}`, '---', '', body, '');
   const markdown = lines.join('\n');
