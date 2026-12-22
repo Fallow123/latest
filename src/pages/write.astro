@@ -130,6 +130,7 @@
         <label>LinkedIn <textarea id="post-linkedin" rows="9"></textarea></label>
         <label>Facebook <textarea id="post-facebook" rows="5"></textarea></label>
         <label>Instagram <textarea id="post-instagram" rows="8"></textarea></label>
+        <label id="label-twitter" hidden>X <textarea id="post-twitter" rows="3"></textarea></label>
         <p class="w-muted">Edit anything you like. Clear a box to skip that network.</p>
       </div>
       <div class="w-social-foot">
@@ -466,7 +467,10 @@
       let socialEnabled = false;
       let socialSlug = '';
       let socialTimer = 0;
-      const NETS = ['linkedin', 'facebook', 'instagram'] as const;
+      const NETS = ['linkedin', 'facebook', 'instagram', 'twitter'] as const;
+      const NET_LABEL: Record<string, string> = { linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', twitter: 'X' };
+      // X only shows once an X account is connected to the brand in Metricool.
+      let socialNets: string[] = ['linkedin', 'facebook', 'instagram'];
       const socialKey = (slug: string) => `ls-writer-social-${slug}`;
 
       function saveSocialDrafts() {
@@ -487,6 +491,8 @@
         if (res.status === 401) return signedOut();
         const data = await res.json();
         if (slug !== socialSlug || !data.enabled) return;
+        if (Array.isArray(data.networks)) socialNets = data.networks;
+        $('label-twitter').hidden = !socialNets.includes('twitter');
         for (const kind of ['share', 'instagram'] as const) {
           const img = $(`social-img-${kind}`) as HTMLImageElement;
           if (data.ready?.[kind]) img.src = `${data.images[kind]}?v=${Date.now()}`;
@@ -494,7 +500,7 @@
           $(`social-img-${kind}-wait`).hidden = Boolean(data.ready?.[kind]);
         }
         if (data.sent) {
-          $('social-status').textContent = `Already posted on ${new Date(data.sent.at).toLocaleString()} by ${data.sent.by} (${data.sent.networks.join(', ')}).`;
+          $('social-status').textContent = `Already posted on ${new Date(data.sent.at).toLocaleString()} by ${data.sent.by} (${data.sent.networks.map((n: string) => NET_LABEL[n] ?? n).join(', ')}).`;
           ($('social-approve') as HTMLButtonElement).disabled = true;
           ($('social-write') as HTMLButtonElement).disabled = true;
           return;
@@ -570,8 +576,8 @@
       });
 
       $('social-approve').addEventListener('click', async () => {
-        const posts = Object.fromEntries(NETS.map((n) => [n, ($(`post-${n}`) as HTMLTextAreaElement).value.trim()]));
-        const networks = NETS.filter((n) => posts[n]).map((n) => (n === 'linkedin' ? 'LinkedIn' : n === 'facebook' ? 'Facebook' : 'Instagram'));
+        const posts = Object.fromEntries(NETS.filter((n) => socialNets.includes(n)).map((n) => [n, ($(`post-${n}`) as HTMLTextAreaElement).value.trim()]));
+        const networks = Object.keys(posts).filter((n) => posts[n]).map((n) => NET_LABEL[n]);
         if (!networks.length) return;
         if (!confirm(`Post to ${networks.join(', ')} now? This can’t be undone here.`)) return;
         const btn = $('social-approve') as HTMLButtonElement;
@@ -899,6 +905,7 @@
       .w-social-write { display: flex; gap: 8px; }
       #social-posts { display: grid; gap: 10px; margin-top: 8px; }
       #social-posts[hidden] { display: none; }
+      #social-posts label[hidden] { display: none; }
       #social-posts label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; color: var(--navy); }
       .w-social-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
       .w-social-foot .w-status { flex: 1; }

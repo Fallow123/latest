@@ -36,9 +36,39 @@ export async function imageReady(url: string) {
   }
 }
 
-export const LIMITS = { linkedin: 3000, facebook: 5000, instagram: 2200 } as const;
+export const LIMITS = { linkedin: 3000, facebook: 5000, instagram: 2200, twitter: 280 } as const;
 export type Network = keyof typeof LIMITS;
-export const NETWORKS: Network[] = ['linkedin', 'facebook', 'instagram'];
+export const NETWORKS: Network[] = ['linkedin', 'facebook', 'instagram', 'twitter'];
+export const LABELS: Record<Network, string> = { linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', twitter: 'X' };
+
+// Which networks to write for. LinkedIn, Facebook and Instagram are always on; X is added
+// once an X account is connected to the brand in Metricool. METRICOOL_NETWORKS
+// (e.g. "linkedin,facebook,instagram,twitter") overrides the automatic check.
+let cachedNetworks: { at: number; list: Network[] } | null = null;
+export async function enabledNetworks(): Promise<Network[]> {
+  const base: Network[] = ['linkedin', 'facebook', 'instagram'];
+  const override = process.env.METRICOOL_NETWORKS;
+  if (override) {
+    const list = override.split(',').map((n) => n.trim().toLowerCase().replace(/^x$/, 'twitter')) as Network[];
+    return NETWORKS.filter((n) => list.includes(n));
+  }
+  if (cachedNetworks && Date.now() - cachedNetworks.at < 10 * 60_000) return cachedNetworks.list;
+  let list = base;
+  try {
+    const qs = new URLSearchParams({ userId: process.env.METRICOOL_USER_ID ?? '' });
+    const res = await fetch(`${METRICOOL_API}/admin/simpleProfiles?${qs}`, { headers: { 'X-Mc-Auth': process.env.METRICOOL_TOKEN ?? '' } });
+    if (res.ok) {
+      const data = (await res.json()) as unknown;
+      const profiles = (Array.isArray(data) ? data : ((data as { data?: unknown[] })?.data ?? [])) as Record<string, unknown>[];
+      const brand = profiles.find((p) => String(p.id ?? p.blogId) === BLOG_ID);
+      if (brand && brand.twitter) list = [...base, 'twitter'];
+    }
+  } catch (error) {
+    console.error('Could not check Metricool networks:', error);
+  }
+  cachedNetworks = { at: Date.now(), list };
+  return list;
+}
 
 // Local date and time in the brand's time zone, as Metricool expects ("2026-12-22T17:15:00").
 export function localDateTime(date: Date, timeZone = TIMEZONE) {
@@ -68,6 +98,7 @@ export async function sendToMetricool(network: Network, text: string, media: str
   if (network === 'linkedin') post.linkedinData = { previewIncluded: true, type: 'post' };
   if (network === 'facebook') post.facebookData = { type: 'POST' };
   if (network === 'instagram') post.instagramData = { type: 'POST', isAiGenerated: false };
+  if (network === 'twitter') post.twitterData = { tags: [] };
 
   const qs = new URLSearchParams({ blogId: BLOG_ID, userId: process.env.METRICOOL_USER_ID ?? '' });
   const res = await fetch(`${METRICOOL_API}/v2/scheduler/posts?${qs}`, {
@@ -87,9 +118,11 @@ House rules:
 - LinkedIn: three short paragraphs (a hook, what the problem is, what the article covers), then the article link on its own line, then 4 to 6 hashtags on the last line.
 - Facebook: two or three short sentences, then "Read it here:" and the article link, then 2 or 3 hashtags.
 - Instagram: a short first line that works on its own, two short paragraphs, then "Read it on our blog, link in bio." (never a URL), then 5 to 7 hashtags.
+- X (only when asked for): one or two short sentences, the article link, and 1 or 2 hashtags. It must fit in 280 characters, counting the link as 23.
 - Each post must read naturally on its own network; don't copy the same text across them.
 
-Reply with exactly this and nothing else:
+Reply with exactly the tags you are asked for and nothing else, for example:
 <linkedin>the LinkedIn post</linkedin>
 <facebook>the Facebook post</facebook>
-<instagram>the Instagram caption</instagram>`;
+<instagram>the Instagram caption</instagram>
+<x>the X post</x>`;
