@@ -56,6 +56,19 @@ In **Edit by hand**, editors can add a cover picture, pictures in the text and P
 
 The server code is in `netlify/functions/writer-*.mts` and `netlify/writer/`. Claude's replies run as a background function and the page polls for progress (kept for a few minutes in Netlify Blobs), so long articles aren't cut off.
 
+### Social posts (Approve button)
+
+After an article is published, **Social posts** (next to the publish message, and in *My articles*) opens a panel with the article's branded images. **Write the posts** has Claude draft a LinkedIn, Facebook and Instagram post from the article, checking its facts against the article's sources. The editor can change or clear any of them, then **Approve and post** sends them through Metricool to go out about three minutes later. Each article can be posted once.
+
+The panel only appears once these are set in Netlify (Production only):
+
+| Variable | What it is |
+| --- | --- |
+| `METRICOOL_TOKEN` | API token from Metricool > Account Settings > API (needs the Advanced plan) |
+| `METRICOOL_USER_ID` | The user ID shown on that same page |
+
+The branded images (`public/images/blog/share/<slug>.png` and `-instagram.png`) are made by the **Blog share images** GitHub Action whenever an article changes on main, and go live with the deploy that follows, a few minutes after the article.
+
 ## Running it locally
 
 ```sh

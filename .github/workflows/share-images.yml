@@ -1,0 +1,47 @@
+# Makes the branded social images for blog articles that don't have them yet
+# (public/images/blog/share/<slug>.png and <slug>-instagram.png), whenever an
+# article is added or changed on main, for example from the article writer at /write.
+# The commit it pushes triggers a normal Netlify deploy, so the images go live
+# a few minutes after the article.
+name: Blog share images
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/content/blog/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: share-images
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Render missing images
+        run: node scripts/og/render-blog-images.mjs
+      - name: Commit new images
+        run: |
+          git add public/images/blog/share
+          if git diff --cached --quiet; then
+            echo "No new images."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Blog: add share images for new articles"
+          git pull --rebase origin main
+          git push origin HEAD:main
