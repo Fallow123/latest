@@ -500,7 +500,7 @@ h1, h2, h3 { font-weight: 600; }
 h1 { letter-spacing: -0.04em; line-height: 1.04; font-size: clamp(2.3rem, 5.2vw, 4rem); }
 h2 { letter-spacing: -0.032em; line-height: 1.1; }
 h3 { letter-spacing: -0.015em; font-weight: 500; }
-.hero h1 { background: linear-gradient(180deg, #ffffff 30%, #b9d7cf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.04em; }
+.hero h1 { background: linear-gradient(180deg, #ffffff 30%, #b9d7cf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.14em; margin-bottom: 0.5em; }
 .lead, .section-head p:not(.eyebrow) { font-weight: 400; letter-spacing: -0.005em; }
 .card p, .prose p, .faq-list details p { line-height: 1.7; }
 
@@ -763,3 +763,5 @@ h3 { letter-spacing: -0.015em; font-weight: 500; }
 .post-tags { margin-top: 40px; }
 .post-back { margin-top: 32px; }
 .post-body h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); }
+.post-hero { padding-bottom: clamp(48px, 6vw, 72px); }
+.post-section { padding-top: clamp(40px, 5vw, 64px); }

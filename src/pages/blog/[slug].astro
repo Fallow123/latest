@@ -28,7 +28,7 @@ const articleSchema = {
 ---
 
 <Base title={`${d.title} | Latest Solutions Blog`} description={d.description} image={d.image} type="article">
-  <section class="hero">
+  <section class="hero post-hero">
     <div class="container">
       <div class="hero-text">
         <p class="eyebrow"><a href="/blog">Blog</a></p>
@@ -42,7 +42,7 @@ const articleSchema = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section post-section">
     <div class="container">
       <article class="prose post-body reveal">
         {d.image && <img class="post-hero-image" src={d.image} alt={d.imageAlt ?? ''} />}
