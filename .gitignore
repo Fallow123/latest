@@ -3,3 +3,7 @@ dist/
 .astro/
 .DS_Store
 netlify/chat-content.json
+
+# Local Netlify folder
+.netlify
+.env

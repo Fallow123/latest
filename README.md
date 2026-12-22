@@ -39,6 +39,21 @@ contactForm: true   # show the "Request your discovery call" form (default)
 
 Everything below the second `---` is the page body in normal Markdown.
 
+## Article writer (/write)
+
+Team members sign in at `/write`, describe an article to Claude in a chat, revise it together, and press **Publish**. Publishing (and deleting, under **My articles**) commits straight to `src/content/blog` on `main`, and Netlify puts the change live in about two minutes. Claude follows the house rules in `netlify/writer/prompt.mts` (partner names and order, no invented facts, links only to real pages) and can search the web to check recent facts.
+
+It needs these environment variables in Netlify (Site configuration > Environment variables). Set them for the **Production** context only, so deploy previews can't publish:
+
+| Variable | Value |
+| --- | --- |
+| `BLOG_EDITORS` | One editor per line: `email:password:Display Name`, e.g. `jcarver@latestsolutions.io:a-long-unique-password:Jared Carver`. Passwords need at least 8 characters; use 16 or more. Changing this signs everyone out. |
+| `BLOG_GITHUB_TOKEN` | A fine-grained GitHub token with access to only the `Fallow123/latest` repository and the **Contents: Read and write** permission. |
+| `ANTHROPIC_API_KEY` | Already set for the site chatbot. |
+| `WRITER_MODEL` | Optional. Defaults to `claude-opus-5-6`. |
+
+The server code is in `netlify/functions/writer-*.mts` and `netlify/writer/`. Claude's replies run as a background function and the page polls for progress (kept for a few minutes in Netlify Blobs), so long articles aren't cut off.
+
 ## Running it locally
 
 ```sh

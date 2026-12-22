@@ -1,0 +1,560 @@
+---
+// The article writer: team members sign in, chat with Claude to write a blog
+// article, then publish it (or delete one) straight to the live blog.
+// Server side: netlify/functions/writer-*.mts. Set-up: see the README.
+// A light, self-contained editing screen: it doesn't use the site's dark theme.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Article writer · Latest Solutions</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body class="writer">
+    <header class="w-top">
+      <a class="w-brand" href="/blog"><img src="/favicon.svg" alt="" width="28" height="28" /> Latest Solutions <span>Article writer</span></a>
+      <nav class="w-nav" hidden id="nav">
+        <button type="button" class="w-btn ghost" id="new-chat">New article</button>
+        <button type="button" class="w-btn ghost" id="open-posts">My articles</button>
+        <span class="w-who" id="who"></span>
+        <button type="button" class="w-btn ghost" id="sign-out">Sign out</button>
+      </nav>
+    </header>
+
+    <main id="loading" class="w-center"><p>Loading…</p></main>
+
+    <main id="login" class="w-center" hidden>
+      <form class="w-card" id="login-form">
+        <h1>Sign in</h1>
+        <p class="w-muted">Write and publish articles for the Latest Solutions blog with Claude.</p>
+        <label>Email <input type="email" name="email" autocomplete="username" required /></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" required /></label>
+        <p class="w-error" id="login-error" role="alert"></p>
+        <button class="w-btn" type="submit">Sign in</button>
+      </form>
+    </main>
+
+    <main id="not-ready" class="w-center" hidden>
+      <div class="w-card">
+        <h1>Not set up yet</h1>
+        <p class="w-muted">The article writer needs a few settings in Netlify before anyone can sign in. They are listed in the site’s README under “Article writer”.</p>
+      </div>
+    </main>
+
+    <main id="app" class="w-app" hidden>
+      <section class="w-chat" aria-label="Chat with Claude">
+        <div class="w-messages" id="messages" aria-live="polite"></div>
+        <form class="w-compose" id="compose">
+          <textarea id="prompt" rows="3" placeholder="Describe the article you want, or ask for changes…" required></textarea>
+          <button class="w-btn" type="submit" id="send">Send</button>
+        </form>
+      </section>
+
+      <section class="w-draft" aria-label="Article draft">
+        <div class="w-draft-head">
+          <div class="w-tabs" role="tablist">
+            <button type="button" role="tab" class="w-tab" data-tab="preview" aria-selected="true">Preview</button>
+            <button type="button" role="tab" class="w-tab" data-tab="edit" aria-selected="false">Edit by hand</button>
+          </div>
+          <span class="w-muted" id="draft-label">No draft yet</span>
+        </div>
+        <div class="w-preview" id="preview">
+          <p class="w-muted">Your article will appear here as Claude writes it.</p>
+        </div>
+        <form class="w-edit" id="edit" hidden>
+          <label>Title <input name="title" maxlength="150" /></label>
+          <label>Summary <span class="w-muted">(blog list, Google and social previews)</span><textarea name="description" rows="2" maxlength="400"></textarea></label>
+          <label>Tags <span class="w-muted">(separated by commas)</span><input name="tags" /></label>
+          <label>Author <input name="author" maxlength="80" placeholder="Latest Solutions" /></label>
+          <label>Article <span class="w-muted">(Markdown)</span><textarea name="body" rows="18"></textarea></label>
+        </form>
+        <div class="w-actions">
+          <p class="w-status" id="publish-status" role="status"></p>
+          <button type="button" class="w-btn ghost" id="save-draft" disabled>Save hidden</button>
+          <button type="button" class="w-btn" id="publish" disabled>Publish</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="w-dialog" id="posts">
+      <div class="w-dialog-head">
+        <h2>Articles on the blog</h2>
+        <button type="button" class="w-btn ghost" id="close-posts" aria-label="Close">Close</button>
+      </div>
+      <p class="w-muted">Changes go live about two minutes after you make them.</p>
+      <ul class="w-posts" id="post-list"><li class="w-muted">Loading…</li></ul>
+    </dialog>
+
+    <script>
+      import { marked } from 'marked';
+
+      type Msg = { role: 'user' | 'assistant'; content: string; display?: string };
+      type Draft = { title: string; description: string; tags: string[]; author: string; body: string };
+      type State = { messages: Msg[]; draft: Draft | null; slug: string | null; editedByHand: boolean };
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const KEY = 'ls-writer-v1';
+      const blank = (): State => ({ messages: [], draft: null, slug: null, editedByHand: false });
+      let state: State = blank();
+      try {
+        state = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+      } catch {}
+      const persist = () => localStorage.setItem(KEY, JSON.stringify(state));
+      let busy = false;
+
+      // ---------- Safe Markdown rendering (no scripts, only safe links) ----------
+      const ALLOWED = new Set(['P', 'H2', 'H3', 'H4', 'UL', 'OL', 'LI', 'STRONG', 'EM', 'A', 'CODE', 'PRE', 'BLOCKQUOTE', 'BR', 'HR', 'TABLE', 'THEAD', 'TBODY', 'TR', 'TH', 'TD', 'DEL']);
+      function render(md: string) {
+        const doc = new DOMParser().parseFromString(`<div>${marked.parse(md, { async: false }) as string}</div>`, 'text/html');
+        const root = doc.body.firstElementChild!;
+        const clean = (el: Element) => {
+          for (const child of [...el.children]) {
+            if (!ALLOWED.has(child.tagName)) {
+              child.replaceWith(doc.createTextNode(child.textContent ?? ''));
+              continue;
+            }
+            for (const attr of [...child.attributes]) {
+              const href = attr.value.trim();
+              const ok = child.tagName === 'A' && attr.name === 'href' && /^(https?:|mailto:|\/|#)/i.test(href);
+              if (!ok) child.removeAttribute(attr.name);
+            }
+            if (child.tagName === 'A' && /^https?:/i.test(child.getAttribute('href') ?? '')) {
+              child.setAttribute('target', '_blank');
+              child.setAttribute('rel', 'noopener noreferrer');
+            }
+            clean(child);
+          }
+        };
+        clean(root);
+        return root.innerHTML;
+      }
+
+      // ---------- The <article> block Claude writes ----------
+      function splitReply(text: string) {
+        const start = text.indexOf('<article>');
+        if (start < 0) return { note: text, article: null as string | null, complete: false };
+        const end = text.indexOf('</article>', start);
+        return {
+          note: (text.slice(0, start) + (end >= 0 ? text.slice(end + 10) : '')).trim(),
+          article: text.slice(start + 9, end >= 0 ? end : undefined),
+          complete: end >= 0,
+        };
+      }
+
+      function parseArticle(raw: string, previous: Draft | null): Draft {
+        const sep = raw.search(/^---\s*$/m);
+        const head = sep >= 0 ? raw.slice(0, sep) : raw;
+        const body = sep >= 0 ? raw.slice(sep).replace(/^---\s*\n?/, '').trim() : '';
+        const field = (name: string) => head.match(new RegExp(`^\\s*${name}:\\s*(.*)$`, 'mi'))?.[1].trim() ?? '';
+        const tags = field('tags');
+        return {
+          title: field('title'),
+          description: field('summary'),
+          tags: tags ? tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
+          author: previous?.author ?? '',
+          body,
+        };
+      }
+
+      const articleText = (d: Draft) =>
+        `<article>\ntitle: ${d.title}\nsummary: ${d.description}\ntags: ${d.tags.join(', ')}\n---\n${d.body}\n</article>`;
+
+      // ---------- Chat ----------
+      function bubble(role: string, html: string) {
+        const el = document.createElement('div');
+        el.className = `w-msg ${role}`;
+        el.innerHTML = html;
+        $('messages').append(el);
+        $('messages').scrollTop = $('messages').scrollHeight;
+        return el;
+      }
+
+      function assistantHtml(text: string, streaming = false) {
+        const { note, article, complete } = splitReply(text);
+        let html = note ? render(note) : '';
+        if (article !== null) {
+          const words = article.split(/\s+/).filter(Boolean).length;
+          html += `<p class="w-chip">${complete ? 'Draft updated' : `Writing the article… ${words} words`} →</p>`;
+        }
+        if (!html && streaming) html = '<p class="w-muted">…</p>';
+        return html;
+      }
+
+      function renderMessages() {
+        $('messages').innerHTML = '';
+        if (!state.messages.length) {
+          bubble(
+            'assistant',
+            render(
+              "Hi! Tell me what you'd like to write about: the topic, who it's for and the main point you want to make. I'll research it, draft the article on the right, and revise it with you. When it reads well, press **Publish**."
+            )
+          );
+        }
+        for (const m of state.messages) {
+          if (m.role === 'user') bubble('user', render(m.display ?? m.content));
+          else bubble('assistant', assistantHtml(m.content));
+        }
+      }
+
+      function renderDraft() {
+        const d = state.draft;
+        const preview = $('preview');
+        const form = $('edit') as HTMLFormElement;
+        if (!d) {
+          preview.innerHTML = '<p class="w-muted">Your article will appear here as Claude writes it.</p>';
+        } else {
+          const tags = d.tags.length ? `<p class="w-tags">${d.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</p>` : '';
+          preview.innerHTML = `<h1>${escapeHtml(d.title || 'Untitled')}</h1><p class="w-lede">${escapeHtml(d.description)}</p>${tags}${render(d.body)}`;
+          if (document.activeElement?.closest('#edit') == null) {
+            (form.elements.namedItem('title') as HTMLInputElement).value = d.title;
+            (form.elements.namedItem('description') as HTMLTextAreaElement).value = d.description;
+            (form.elements.namedItem('tags') as HTMLInputElement).value = d.tags.join(', ');
+            (form.elements.namedItem('author') as HTMLInputElement).value = d.author;
+            (form.elements.namedItem('body') as HTMLTextAreaElement).value = d.body;
+          }
+        }
+        $('draft-label').textContent = d ? (state.slug ? `Editing /blog/${state.slug}` : 'New article') : 'No draft yet';
+        ($('publish') as HTMLButtonElement).disabled = !d || busy;
+        ($('save-draft') as HTMLButtonElement).disabled = !d || busy;
+        $('publish').textContent = state.slug ? 'Publish changes' : 'Publish';
+      }
+
+      const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+      function setBusy(value: boolean) {
+        busy = value;
+        ($('send') as HTMLButtonElement).disabled = value;
+        ($('new-chat') as HTMLButtonElement).disabled = value;
+        renderDraft();
+      }
+
+      async function send(text: string) {
+        let content = text;
+        if (state.draft && state.editedByHand) {
+          content += `\n\n(I edited the draft by hand. This is the current version; work from it.)\n${articleText(state.draft)}`;
+          state.editedByHand = false;
+        }
+        state.messages.push({ role: 'user', content, display: text });
+        persist();
+        bubble('user', render(text));
+        const reply = bubble('assistant', '<p class="w-muted">Thinking…</p>');
+        setBusy(true);
+
+        const jobId = crypto.randomUUID();
+        const history = state.messages.map(({ role, content }) => ({ role, content }));
+        let text_ = '';
+        try {
+          const start = await fetch('/api/writer/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jobId, messages: history }),
+          });
+          if (!start.ok && start.status !== 202) throw new Error('Could not reach Claude. Please try again.');
+          const began = Date.now();
+          for (;;) {
+            await new Promise((r) => setTimeout(r, 1200));
+            const res = await fetch(`/api/writer/job?id=${jobId}`);
+            if (res.status === 401) return signedOut();
+            const job = await res.json();
+            if (job.status === 'waiting') {
+              if (Date.now() - began > 90_000) throw new Error('Claude didn’t start. Please try again.');
+              continue;
+            }
+            text_ = job.text ?? '';
+            const { article, complete } = splitReply(text_);
+            if (article !== null) {
+              state.draft = parseArticle(article, state.draft);
+              renderDraft();
+              if (complete) persist();
+            }
+            const html = assistantHtml(text_, true);
+            reply.innerHTML = html + (job.status === 'running' && job.activity ? `<p class="w-activity">${escapeHtml(job.activity)}</p>` : '');
+            $('messages').scrollTop = $('messages').scrollHeight;
+            if (job.status === 'error') throw new Error(job.error || 'Something went wrong. Please try again.');
+            if (job.status === 'done') break;
+          }
+          state.messages.push({ role: 'assistant', content: text_ });
+        } catch (error) {
+          // Keep the conversation valid: drop the unanswered message so it can be sent again.
+          state.messages.pop();
+          ($('prompt') as HTMLTextAreaElement).value = text;
+          reply.innerHTML = `<p class="w-error">${escapeHtml((error as Error).message)}</p>`;
+        } finally {
+          persist();
+          setBusy(false);
+        }
+      }
+
+      // ---------- Publish and delete ----------
+      async function publish(draft: boolean) {
+        if (!state.draft) return;
+        const d = state.draft;
+        const status = $('publish-status');
+        status.textContent = 'Saving…';
+        setBusy(true);
+        try {
+          const res = await fetch('/api/writer/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...d, slug: state.slug, draft }),
+          });
+          if (res.status === 401) return signedOut();
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          state.slug = data.slug;
+          persist();
+          status.innerHTML = draft
+            ? `Saved as hidden. It won’t show on the blog until you publish it.`
+            : `Published! It will be live in about two minutes at <a href="${data.url}" target="_blank">${data.url}</a>.`;
+        } catch (error) {
+          status.textContent = (error as Error).message || 'Could not save. Please try again.';
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function openPosts() {
+        const dialog = $('posts') as HTMLDialogElement;
+        const list = $('post-list');
+        list.innerHTML = '<li class="w-muted">Loading…</li>';
+        dialog.showModal();
+        const res = await fetch('/api/writer/posts');
+        if (res.status === 401) return signedOut();
+        const data = await res.json();
+        if (!res.ok) {
+          list.innerHTML = `<li class="w-error">${escapeHtml(data.error)}</li>`;
+          return;
+        }
+        list.innerHTML = '';
+        if (!data.posts.length) list.innerHTML = '<li class="w-muted">No articles yet.</li>';
+        for (const p of data.posts as { slug: string; title: string; date: string; draft: boolean }[]) {
+          const li = document.createElement('li');
+          li.innerHTML = `<div><strong>${escapeHtml(p.title)}</strong><span class="w-muted">${escapeHtml(p.date)}${p.draft ? ' · hidden' : ''}</span></div>
+            <div class="w-row"><a class="w-btn ghost" href="/blog/${p.slug}" target="_blank">View</a>
+            <button type="button" class="w-btn ghost" data-edit>Edit with Claude</button>
+            <button type="button" class="w-btn danger" data-delete>Delete</button></div>`;
+          li.querySelector('[data-edit]')!.addEventListener('click', () => loadPost(p.slug));
+          li.querySelector('[data-delete]')!.addEventListener('click', async (e) => {
+            if (!confirm(`Delete “${p.title}” from the blog? This can’t be undone here.`)) return;
+            (e.target as HTMLButtonElement).disabled = true;
+            const r = await fetch(`/api/writer/posts?slug=${encodeURIComponent(p.slug)}`, { method: 'DELETE' });
+            if (r.ok) {
+              li.remove();
+              if (state.slug === p.slug) state.slug = null;
+              persist();
+              renderDraft();
+            } else alert((await r.json()).error ?? 'Could not delete. Please try again.');
+          });
+          list.append(li);
+        }
+      }
+
+      async function loadPost(slug: string) {
+        if (state.messages.length && !confirm('Start editing this article? Your current chat will be cleared.')) return;
+        const res = await fetch(`/api/writer/posts?slug=${encodeURIComponent(slug)}`);
+        if (res.status === 401) return signedOut();
+        const data = await res.json();
+        if (!res.ok) return alert(data.error);
+        const m = data.meta;
+        state = blank();
+        state.slug = slug;
+        state.draft = {
+          title: String(m.title ?? ''),
+          description: String(m.description ?? ''),
+          tags: Array.isArray(m.tags) ? m.tags.map(String) : [],
+          author: String(m.author ?? ''),
+          body: data.body,
+        };
+        state.editedByHand = true; // so Claude gets the article with the first message
+        persist();
+        ($('posts') as HTMLDialogElement).close();
+        renderMessages();
+        renderDraft();
+        $('publish-status').textContent = '';
+        bubble('assistant', render(`I've loaded **${escapeHtml(state.draft.title)}**. What would you like to change?`));
+      }
+
+      // ---------- Sign-in ----------
+      function show(id: string) {
+        for (const s of ['loading', 'login', 'not-ready', 'app']) $(s).hidden = s !== id;
+        $('nav').hidden = id !== 'app';
+      }
+
+      function signedIn(editor: { name: string; email: string }) {
+        $('who').textContent = editor.name;
+        show('app');
+        renderMessages();
+        renderDraft();
+      }
+
+      function signedOut() {
+        show('login');
+        $('login-error').textContent = 'Your session ended. Please sign in again.';
+      }
+
+      $('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target as HTMLFormElement;
+        const fd = new FormData(form);
+        $('login-error').textContent = '';
+        const res = await fetch('/api/writer/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: fd.get('email'), password: fd.get('password') }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          $('login-error').textContent = res.status === 429 ? 'Too many tries. Wait a minute and try again.' : data.error ?? 'Could not sign in.';
+          return;
+        }
+        form.reset();
+        signedIn(data.editor);
+      });
+
+      $('sign-out').addEventListener('click', async () => {
+        await fetch('/api/writer/session', { method: 'DELETE' });
+        show('login');
+      });
+
+      // ---------- Wiring ----------
+      $('compose').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const box = $('prompt') as HTMLTextAreaElement;
+        const text = box.value.trim();
+        if (!text || busy) return;
+        box.value = '';
+        send(text);
+      });
+      $('prompt').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          ($('compose') as HTMLFormElement).requestSubmit();
+        }
+      });
+      $('edit').addEventListener('input', () => {
+        const f = $('edit') as HTMLFormElement;
+        const v = (n: string) => (f.elements.namedItem(n) as HTMLInputElement).value;
+        state.draft = {
+          title: v('title'),
+          description: v('description'),
+          tags: v('tags').split(',').map((t) => t.trim()).filter(Boolean),
+          author: v('author'),
+          body: v('body'),
+        };
+        state.editedByHand = true;
+        persist();
+        renderDraft();
+      });
+      for (const tab of document.querySelectorAll<HTMLButtonElement>('.w-tab')) {
+        tab.addEventListener('click', () => {
+          for (const t of document.querySelectorAll('.w-tab')) t.setAttribute('aria-selected', String(t === tab));
+          $('preview').hidden = tab.dataset.tab !== 'preview';
+          $('edit').hidden = tab.dataset.tab !== 'edit';
+        });
+      }
+      $('new-chat').addEventListener('click', () => {
+        if (state.messages.length && !confirm('Start a new article? The current chat and draft will be cleared.')) return;
+        state = blank();
+        persist();
+        $('publish-status').textContent = '';
+        renderMessages();
+        renderDraft();
+      });
+      $('publish').addEventListener('click', () => {
+        const what = state.slug ? 'Publish your changes to the live blog?' : 'Publish this article on the live blog now?';
+        if (confirm(what)) publish(false);
+      });
+      $('save-draft').addEventListener('click', () => publish(true));
+      $('open-posts').addEventListener('click', openPosts);
+      $('close-posts').addEventListener('click', () => ($('posts') as HTMLDialogElement).close());
+
+      fetch('/api/writer/session')
+        .then((r) => r.json())
+        .then((data) => (data.editor ? signedIn(data.editor) : show(data.ready ? 'login' : 'not-ready')))
+        .catch(() => show('not-ready'));
+    </script>
+
+    <style is:global>
+      body.writer {
+        --navy: #03233c; --navy-2: #033f63; --accent: #5cb06c; --accent-dark: #24646c; --ink: #2a3644; --muted: #5b6676;
+        --line: #e6ebf1; --bg-soft: #f5f8fa; --tint: #eaf4ef; --radius: 18px;
+        --shadow-sm: 0 1px 2px rgba(3, 35, 60, 0.05), 0 2px 8px rgba(3, 35, 60, 0.04);
+        --shadow: 0 2px 4px rgba(3, 35, 60, 0.04), 0 18px 40px -12px rgba(3, 35, 60, 0.16);
+        --font-head: 'Poppins', system-ui, sans-serif; --font-body: 'Open Sans', system-ui, sans-serif;
+        margin: 0; font-family: var(--font-body); color: var(--ink); line-height: 1.7; -webkit-font-smoothing: antialiased;
+      }
+      .writer *, .writer *::before, .writer *::after { box-sizing: border-box; }
+      .writer a { color: var(--accent-dark); }
+      .writer h1, .writer h2, .writer h3, .writer h4 { font-family: var(--font-head); line-height: 1.2; margin: 0 0 0.6em; color: var(--navy); }
+      .writer p { margin: 0 0 1em; }
+      .w-preview h3 { font-size: 1.15rem; }
+      body.writer { background: var(--bg-soft); min-height: 100vh; display: flex; flex-direction: column; }
+      .w-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; background: var(--navy); color: #fff; flex-wrap: wrap; }
+      .writer .w-brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--font-head); font-weight: 600; }
+      .w-brand span { font-weight: 500; color: #9fd3ad; }
+      .w-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .w-nav[hidden] { display: none; }
+      .w-who { color: #c9d4e3; font-size: 0.9rem; margin: 0 6px; }
+      .w-top .w-btn.ghost { color: #fff; border-color: rgba(255, 255, 255, 0.25); }
+      .w-btn { white-space: nowrap; font: 600 0.9rem var(--font-head); border: 1px solid transparent; background: var(--accent-dark); color: #fff; padding: 9px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-block; }
+      .w-btn:hover { filter: brightness(1.1); }
+      .w-btn:disabled { opacity: 0.5; cursor: default; }
+      .w-btn.ghost { background: transparent; color: var(--navy); border-color: var(--line); }
+      .w-btn.danger { background: transparent; color: #b42318; border-color: #f1c4c0; }
+      .w-center { flex: 1; display: grid; place-items: center; padding: 24px; }
+      .w-center[hidden], .w-app[hidden] { display: none; }
+      .w-card { background: #fff; padding: 32px; border-radius: var(--radius); box-shadow: var(--shadow); width: min(420px, 100%); display: grid; gap: 14px; }
+      .w-card h1 { font-size: 1.8rem; margin: 0; }
+      .w-card label, .w-edit label { display: grid; gap: 4px; font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+      .writer input, .writer textarea { font: inherit; font-weight: 400; color: var(--ink); border: 1px solid #cfd8e3; border-radius: 10px; padding: 9px 12px; width: 100%; background: #fff; }
+      .writer textarea { resize: vertical; }
+      .w-muted { color: var(--muted); font-weight: 400; font-size: 0.9rem; margin: 0; }
+      .w-error { color: #b42318; margin: 0; min-height: 1em; }
+      .w-app { flex: 1; display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; gap: 16px; padding: 16px; height: calc(100vh - 60px); min-height: 0; }
+      .w-chat, .w-draft { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; min-height: 0; }
+      .w-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+      .w-msg { max-width: 92%; padding: 10px 14px; border-radius: 14px; line-height: 1.55; font-size: 0.95rem; overflow-wrap: anywhere; }
+      .w-msg p:last-child, .w-msg ul:last-child { margin-bottom: 0; }
+      .w-msg.user { align-self: flex-end; background: var(--navy-2); color: #fff; }
+      .w-msg.user a { color: #9fd3ad; }
+      .w-msg.assistant { align-self: flex-start; background: var(--bg-soft); }
+      .w-chip { display: inline-block; font: 600 0.8rem var(--font-head); color: var(--accent-dark); background: var(--tint); padding: 3px 10px; border-radius: 999px; }
+      .w-activity { color: var(--muted); font-size: 0.85rem; font-style: italic; }
+      .w-compose { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); align-items: flex-end; }
+      .w-draft-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+      .w-tabs { display: flex; gap: 4px; }
+      .w-tab { font: 600 0.85rem var(--font-head); background: none; border: 0; padding: 6px 12px; border-radius: 8px; cursor: pointer; color: var(--muted); }
+      .w-tab[aria-selected='true'] { background: var(--tint); color: var(--accent-dark); }
+      .w-preview, .w-edit { flex: 1; overflow-y: auto; padding: 20px 28px; }
+      .w-edit { display: grid; gap: 12px; align-content: start; }
+      .w-edit[hidden], .w-preview[hidden] { display: none; }
+      .w-preview h1 { font-size: 2rem; }
+      .w-preview h2 { font-size: 1.4rem; margin-top: 1.2em; }
+      .w-lede { color: var(--muted); font-size: 1.05rem; }
+      .w-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+      .w-tags span { font-size: 0.8rem; background: var(--bg-soft); border: 1px solid var(--line); padding: 2px 10px; border-radius: 999px; }
+      .w-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+      .w-status { margin: 0 auto 0 0; font-size: 0.9rem; color: var(--muted); }
+      .w-dialog { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); width: min(720px, 100% - 32px); padding: 24px; }
+      .w-dialog::backdrop { background: rgba(3, 35, 60, 0.45); }
+      .w-dialog-head { display: flex; justify-content: space-between; align-items: center; }
+      .w-dialog h2 { font-size: 1.4rem; margin: 0; }
+      .w-posts { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+      .w-posts li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap; }
+      .w-posts li > div:first-child { display: grid; }
+      .w-row { display: flex; gap: 6px; }
+      @media (max-width: 860px) {
+        .w-app { grid-template-columns: 1fr; height: auto; }
+        .w-messages { max-height: 55vh; }
+        .w-preview, .w-edit { max-height: 70vh; }
+      }
+    </style>
+  </body>
+</html>
