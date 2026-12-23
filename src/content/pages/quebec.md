@@ -6,7 +6,7 @@ eyebrow: Québec et Canada francophone
 heading: Votre partenaire Ivanti, NetDocuments et TeamDynamix au Québec
 intro: "Nous sommes Ivanti Premier Partner et partenaire certifié NetDocuments et TeamDynamix. Depuis 2011, nous aidons les équipes TI à choisir, chiffrer, implanter et tirer parti de leurs logiciels, et nous travaillons avec vous en français ou en anglais."
 cta: { label: Demander une soumission, href: "#contact" }
-heroImage: { src: /images/shared/ivanti-premier-partner-badge.png, alt: Insigne Ivanti Partner Network Premier Partner }
+partnerPanel: true
 cardsTitle: "Ce que nous faisons pour vous"
 cards:
   - { title: "Soumissions de logiciels", icon: /icons/wallet.svg, text: "Nous vous aidons à déterminer les modules et le nombre de licences Ivanti, NetDocuments ou TeamDynamix dont vous avez besoin, et vous préparons une proposition claire." }

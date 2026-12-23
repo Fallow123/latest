@@ -4,7 +4,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SpeakerCards from '../components/SpeakerCards.astro';
 import PatchCatalog from '../components/PatchCatalog.astro';
-import { implementationServices } from '../site';
+import { implementationServices, site } from '../site';
 
 export async function getStaticPaths() {
   const pages = await getCollection('pages');
@@ -25,10 +25,15 @@ const overview = d.overview?.split(/\n\s*\n/).map((p) =>
 
 // Shared labels, in the page's language.
 const labels = {
-  en: { cta: 'Get a quote', explore: 'Explore →', faq: 'Common questions' },
-  es: { cta: 'Solicitar cotización', explore: 'Ver más →', faq: 'Preguntas frecuentes' },
-  fr: { cta: 'Demander une soumission', explore: 'En savoir plus →', faq: 'Questions fréquentes' },
+  en: { cta: 'Get a quote', explore: 'Explore →', faq: 'Common questions', partners: 'Our technology partners', premier: 'Long-time Ivanti Premier Partner', certified: 'Certified Partner' },
+  es: { cta: 'Solicitar cotización', explore: 'Ver más →', faq: 'Preguntas frecuentes', partners: 'Nuestros socios tecnológicos', premier: 'Ivanti Premier Partner desde hace años', certified: 'Partner certificado' },
+  fr: { cta: 'Demander une soumission', explore: 'En savoir plus →', faq: 'Questions fréquentes', partners: 'Nos partenaires technologiques', premier: 'Partenaire Ivanti Premier de longue date', certified: 'Partenaire certifié' },
 };
+// The other two partners, shown under Ivanti in the partner card (same look as the home page's).
+const otherPartners = [
+  { name: 'NetDocuments', href: '/netdocuments', logo: '/images/netdocuments/netdocuments-logo-white.png' },
+  { name: 'TeamDynamix', href: '/teamdynamix', logo: '/images/shared/teamdynamix-logo-reversed.png' },
+];
 const t = labels[d.lang];
 // A translated page lists itself too, as Google expects.
 const alternates = d.alternates && [{ lang: d.lang, href: `/${page.id}` }, ...d.alternates];
@@ -43,7 +48,7 @@ const faqSchema = d.faqs && {
 
 <Base title={d.title} description={d.description} contactForm={d.contactForm} noindex={page.id === 'thanks'} lang={d.lang} alternates={alternates}>
   <section class="hero">
-    <div class={d.heroImage ? 'container hero-split' : 'container'}>
+    <div class={d.heroImage || d.partnerPanel ? 'container hero-split' : 'container'}>
       <div class="hero-text">
         {d.eyebrow && <p class="eyebrow">{d.eyebrow}</p>}
         <h1>{d.heading}</h1>
@@ -52,7 +57,24 @@ const faqSchema = d.faqs && {
           <a class="btn" href={d.cta?.href ?? '#contact'}>{d.cta?.label ?? t.cta}</a>
         </div>
       </div>
-      {d.heroImage && (
+      {d.partnerPanel && (
+        <div class="partner-panel" aria-label={t.partners}>
+          <p class="partner-panel-label"><img class="partner-panel-emblem" src="/images/brand/emblem.png" alt="" width="20" height="20" />{t.partners}</p>
+          <a class="partner-lead" href="/ivanti">
+            <img src={site.ivantiBadge} alt="Ivanti Premier Partner badge" width="411" height="139" />
+            <span>{t.premier}</span>
+          </a>
+          <div class="partner-row">
+            {otherPartners.map((p) => (
+              <a class="partner-tile" href={p.href}>
+                <img src={p.logo} alt={p.name} loading="eager" />
+                <span>{t.certified}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+      {d.heroImage && !d.partnerPanel && (
         <picture>
           {d.heroImage.still && <source media="(prefers-reduced-motion: reduce)" srcset={d.heroImage.still} />}
           <img class:list={['hero-image', { 'hero-shot': d.heroImage.screenshot }]} src={d.heroImage.src} alt={d.heroImage.alt} />

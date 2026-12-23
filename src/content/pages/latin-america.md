@@ -7,7 +7,7 @@ eyebrow: Mexico, Central & South America
 heading: Your Ivanti, NetDocuments and TeamDynamix partner in Latin America
 intro: "We are an Ivanti Premier Partner and a certified NetDocuments and TeamDynamix partner. Since 2011 we have helped IT teams choose, price, implement and get value from their software, and we work with you in English, Spanish or French."
 cta: { label: Get a quote, href: "#contact" }
-heroImage: { src: /images/shared/ivanti-premier-partner-badge.png, alt: Ivanti Partner Network Premier Partner badge }
+partnerPanel: true
 cardsTitle: "How we can help"
 cards:
   - { title: "Software quotes", icon: /icons/wallet.svg, text: "We help you work out which Ivanti, NetDocuments or TeamDynamix modules and how many licenses you need, and send you a clear proposal." }
