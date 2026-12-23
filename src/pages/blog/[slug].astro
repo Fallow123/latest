@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getPosts, formatPostDate, liveHost, type Post } from '../../blog';
+import { getPosts, formatPostDate, liveHost, serviceFor, type Post } from '../../blog';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -14,6 +14,7 @@ const { p } = Astro.props as { p: Post };
 const d = p.data;
 const { Content } = await render(p);
 const host = liveHost(Astro.site);
+const service = serviceFor(p); // the matching service page, for the quote box
 // Branded link preview made by scripts/og/render-blog-images.mjs, if there is one; otherwise the cover picture.
 const shareImage = existsSync(`public/images/blog/share/${p.id}.png`) ? `/images/blog/share/${p.id}.png` : d.image;
 
@@ -30,7 +31,7 @@ const articleSchema = {
 };
 ---
 
-<Base title={`${d.title} | Latest Solutions Blog`} description={d.description} image={shareImage} type="article">
+<Base title={`${d.title} | Latest Solutions Blog`} description={d.description} image={shareImage} type="article" formTopic={service?.topic}>
   <section class="hero post-hero">
     <div class="container">
       <div class="hero-text">
@@ -51,6 +52,15 @@ const articleSchema = {
         {d.image && <img class="post-hero-image" src={d.image} alt={d.imageAlt ?? ''} />}
         <Content />
         {d.tags.length > 0 && <ul class="pill-list post-tags">{d.tags.map((t) => <li>{t}</li>)}</ul>}
+        <aside class="post-quote" aria-label="Get a quote">
+          <p class="eyebrow">Work with us</p>
+          <h2>{service ? `Need help with ${service.name}?` : 'Need a hand with this?'}</h2>
+          <p>Tell us what you're working on and get a quote within 24 hours, from the team that implements it every day.</p>
+          <div class="post-quote-actions">
+            <a class="btn" href="#contact">Get a quote</a>
+            {service && <a class="btn btn-outline" href={service.href}>See our {service.name} services</a>}
+          </div>
+        </aside>
         <p class="post-back"><a href="/blog">← All articles</a></p>
       </article>
     </div>

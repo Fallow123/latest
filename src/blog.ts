@@ -20,3 +20,19 @@ export const liveHost = (fallback: URL | undefined) => {
   const env = process.env;
   return (env.CONTEXT === 'production' ? env.URL : env.DEPLOY_PRIME_URL) ?? env.URL ?? fallback?.href ?? 'https://latestsolutions.io';
 };
+
+// The service an article leads to, picked from its tags (first match wins).
+// Used for the "Get a quote" box at the end of every article and to preselect the form's topic.
+// `topic` must be one of the topics in the contact form (src/components/ContactForm.astro).
+const services = [
+  { tag: 'patch management', topic: 'Ivanti', name: 'Ivanti Patch Management', href: '/ivanti-patch-management' },
+  { tag: 'ivanti', topic: 'Ivanti', name: 'Ivanti', href: '/ivanti' },
+  { tag: 'netdocuments', topic: 'NetDocuments', name: 'NetDocuments', href: '/netdocuments' },
+  { tag: 'esm', topic: 'TeamDynamix', name: 'TeamDynamix ESM', href: '/teamdynamix-esm' },
+  { tag: 'teamdynamix', topic: 'TeamDynamix', name: 'TeamDynamix', href: '/teamdynamix' },
+  { tag: 'project management', topic: 'Project management', name: 'project management', href: '/project-management' },
+];
+export const serviceFor = (p: Post) => {
+  const tags = p.data.tags.map((t) => t.toLowerCase());
+  return services.find((s) => tags.includes(s.tag));
+};
