@@ -19,7 +19,7 @@ cards:
   - { title: "Soporte continuo", icon: /icons/life-buoy.svg, text: "Acompañamiento después de la puesta en marcha: ajustes, nuevas necesidades y seguimiento mensual." }
 faqs:
   - q: ¿Atienden empresas fuera de Estados Unidos?
-    a: Sí. Trabajamos con organizaciones en México, Centroamérica y Sudamérica, además de Estados Unidos. Nuestro equipo trabaja en español, inglés y francés.
+    a: Sí. Trabajamos de forma remota, así que podemos atender proyectos en México, Centroamérica y Sudamérica, además de Estados Unidos. Nuestro equipo trabaja en español, inglés y francés.
   - q: ¿Pueden darme una cotización de licencias de Ivanti?
     a: Sí. Como Ivanti Premier Partner podemos ayudarle a definir los productos y la cantidad de licencias que necesita y prepararle una cotización. Complete el formulario y elija "Cotización de software".
   - q: ¿Trabajan de forma remota?
@@ -33,6 +33,14 @@ faqs:
 - **[Ivanti](/ivanti):** somos Ivanti Premier Partner. Implementamos [gestión de parches](/ivanti-patch-management), [ITSM](/ivanti-service-manager), [ITAM](/ivanti-asset-manager), [Neurons](/ivanti-neurons), [AEM](/ivanti-aem-solutions), [RBVM](/ivanti-risksense), [Security Controls](/ivanti-security-controls) y [Automation](/ivanti-automation).
 - **[NetDocuments](/netdocuments):** partner certificado. Migración, configuración y soporte del sistema de gestión documental en la nube para firmas de abogados, departamentos legales e instituciones financieras.
 - **[TeamDynamix](/teamdynamix):** partner certificado. Gestión de servicios y de proyectos, gestión de activos, agente virtual con IA e integraciones sin código.
+
+## Nuestras credenciales
+
+- **Ivanti Premier Partner** de larga trayectoria. [Vea nuestra página de Ivanti](/ivanti).
+- **14 certificaciones de NetDocuments** en ventas, implementación y capacitación, incluidas ndMAX, PatternBuilder, SetBuilder y App Builder. [Vea las certificaciones](/netdocuments#certifications).
+- **Partner certificado de TeamDynamix.**
+- **Gerentes de proyecto certificados PMP, Scrum Master e ITIL.**
+- **Consultoría de TI desde 2011.**
 
 ## Por qué trabajar con nosotros
 
