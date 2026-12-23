@@ -19,6 +19,8 @@ cards:
 faqs:
   - q: Do you work with companies outside the United States?
     a: Yes. We work with organizations in Mexico, Central America and South America as well as the United States. Our team works in English, Spanish and French.
+  - q: Do you work remotely?
+    a: Yes. We deliver projects remotely across the region, from Mexico to South America, so it doesn't matter which country your team is in.
   - q: Can you quote Ivanti licenses?
     a: Yes. As an Ivanti Premier Partner we can help you scope the products and license counts you need and prepare a quote. Fill out the form and choose "Software quote".
 ---
@@ -31,6 +33,7 @@ faqs:
 
 ## Why work with us
 
+- **Remote delivery across the region:** we implement, train and support remotely in Mexico, Central and South America.
 - **One team end to end:** quote, implementation, training and support from the same people.
 - **In your language:** we work in English, Spanish and French, and deliver documentation and training in the language your team prefers.
 - **Boutique service:** weekly touchpoints and monthly guidance so the tool gets adopted and delivers results.

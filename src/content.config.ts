@@ -70,8 +70,8 @@ const pages = defineCollection({
     speakers: z.array(z.string()).optional(),
     // Show the "Request your discovery call" form at the bottom (default yes)
     contactForm: z.boolean().default(true),
-    // Page language ('es' translates the shared labels and the contact form)
-    lang: z.enum(['en', 'es']).default('en'),
+    // Page language ('es' or 'fr' translates the shared labels and the contact form)
+    lang: z.enum(['en', 'es', 'fr']).default('en'),
     // Other-language versions of this page, e.g. [{ lang: en, href: /latin-america }] (tells Google they are translations)
     alternates: z.array(z.object({ lang: z.string(), href: z.string() })).optional(),
   }),

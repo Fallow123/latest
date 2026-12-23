@@ -1,10 +1,8 @@
 ---
 import { site } from '../site';
-interface Props { lang?: 'en' | 'es' }
+interface Props { lang?: 'en' | 'es' | 'fr' }
 const { lang = 'en' } = Astro.props;
-const es = lang === 'es';
-const isTraining = Astro.url.pathname.startsWith('/training');
-const heading = es ? 'Solicite una cotización o una llamada' : isTraining ? 'Ask About Our Training Today!' : 'Request a Quote, Demo or Discovery Call';
+const isTraining = lang === 'en' && Astro.url.pathname.startsWith('/training');
 const trainingTopics: Record<string, string> = {
   '/training-ivanti': 'Ivanti',
   '/training-netdocuments': 'NetDocuments',
@@ -15,33 +13,49 @@ const trainingTopics: Record<string, string> = {
   '/training-inside-sales': 'Sales',
 };
 const pageTopic = trainingTopics[Astro.url.pathname.replace(/\/$/, '')];
-// What kind of request this is, so quotes can be answered first.
-const requestTypes = es
-  ? ['Cotización de software (licencias)', 'Consultoría o implementación', 'Demostración', 'Capacitación', 'Otro']
-  : isTraining
-    ? ['Training', 'A quote', 'Something else']
-    : ['Software quote (licensing)', 'Consulting or implementation', 'A demo', 'Training', 'Something else'];
-const topics = es
-  ? ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Gestión de proyectos', 'Capacitación', 'Otro']
-  : isTraining ? [...Object.values(trainingTopics), 'Leadership + AI', 'Something else'] : ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', 'Training', 'Behavioral science for leadership', 'Something else'];
+
+// Form text per language. Field names stay the same so every version reaches the same Netlify form.
+// requestTypes: what kind of request this is, so quotes can be answered first.
+const text = {
+  en: {
+    eyebrow: "Let's talk",
+    heading: isTraining ? 'Ask About Our Training Today!' : 'Request a Quote, Demo or Discovery Call',
+    intro: 'Fill out the form and a member of our team will reach out within 24 hours. Need help right away? Email us at',
+    name: 'Name', email: 'Email', company: 'Company (optional)', need: 'What do you need?', country: 'Country (optional)',
+    topic: 'Which product or service?', choose: 'Choose one', message: 'Message',
+    placeholder: 'Tell us about your project: number of users or devices, timeline', send: 'Send request',
+    requestTypes: isTraining ? ['Training', 'A quote', 'Something else'] : ['Software quote (licensing)', 'Consulting or implementation', 'A demo', 'Training', 'Something else'],
+    topics: isTraining ? [...Object.values(trainingTopics), 'Leadership + AI', 'Something else'] : ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Project management', 'Training', 'Behavioral science for leadership', 'Something else'],
+  },
+  es: {
+    eyebrow: 'Hablemos',
+    heading: 'Solicite una cotización o una llamada',
+    intro: 'Complete el formulario y un miembro de nuestro equipo le responderá en menos de 24 horas, en español o en inglés. ¿Necesita ayuda de inmediato? Escríbanos a',
+    name: 'Nombre', email: 'Correo electrónico', company: 'Empresa (opcional)', need: '¿Qué necesita?', country: 'País (opcional)',
+    topic: '¿Con qué podemos ayudarle?', choose: 'Elija una opción', message: 'Mensaje',
+    placeholder: 'Cuéntenos sobre su proyecto: número de usuarios o equipos, plazos', send: 'Enviar solicitud',
+    requestTypes: ['Cotización de software (licencias)', 'Consultoría o implementación', 'Demostración', 'Capacitación', 'Otro'],
+    topics: ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Gestión de proyectos', 'Capacitación', 'Otro'],
+  },
+  fr: {
+    eyebrow: 'Parlons-en',
+    heading: 'Demandez une soumission ou un appel',
+    intro: 'Remplissez le formulaire et un membre de notre équipe vous répondra en moins de 24 heures, en français ou en anglais. Besoin d’aide tout de suite? Écrivez-nous à',
+    name: 'Nom', email: 'Courriel', company: 'Entreprise (facultatif)', need: 'De quoi avez-vous besoin?', country: 'Pays ou province (facultatif)',
+    topic: 'Quel produit ou service?', choose: 'Choisissez', message: 'Message',
+    placeholder: 'Parlez-nous de votre projet : nombre d’utilisateurs ou d’appareils, échéancier', send: 'Envoyer la demande',
+    requestTypes: ['Soumission de logiciel (licences)', 'Consultation ou implantation', 'Démonstration', 'Formation', 'Autre'],
+    topics: ['Ivanti', 'NetDocuments', 'TeamDynamix', 'Gestion de projet', 'Formation', 'Autre'],
+  },
+}[lang];
 ---
 
 <section id="contact" class="section contact">
   <div class="container contact-grid">
     <div class="reveal">
-      <p class="eyebrow">{es ? 'Hablemos' : "Let's talk"}</p>
-      <h2 class="title-line">{heading}</h2>
-      {es ? (
-        <p>
-          Complete el formulario y un miembro de nuestro equipo le responderá en menos de 24 horas, en español o en inglés.
-          ¿Necesita ayuda de inmediato? Escríbanos a <a href={`mailto:${site.email}`}>{site.email}</a>.
-        </p>
-      ) : (
-        <p>
-          Fill out the form and a member of our team will reach out within 24 hours. Need help right away?
-          Email us at <a href={`mailto:${site.email}`}>{site.email}</a>.
-        </p>
-      )}
+      <p class="eyebrow">{text.eyebrow}</p>
+      <h2 class="title-line">{text.heading}</h2>
+      <p>{text.intro} <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
     </div>
     <form
       class="card form reveal"
@@ -57,30 +71,30 @@ const topics = es
         <label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off" /></label>
       </p>
       <input type="hidden" name="language" value={lang} />
-      <label>{es ? 'Nombre' : 'Name'}<input name="name" autocomplete="name" required /></label>
+      <label>{text.name}<input name="name" autocomplete="name" required /></label>
       <div class="form-row">
-        <label>{es ? 'Correo electrónico' : 'Email'}<input type="email" name="email" autocomplete="email" required /></label>
-        <label>{es ? 'Empresa (opcional)' : 'Company (optional)'}<input name="company" autocomplete="organization" /></label>
+        <label>{text.email}<input type="email" name="email" autocomplete="email" required /></label>
+        <label>{text.company}<input name="company" autocomplete="organization" /></label>
       </div>
       <div class="form-row">
         <label>
-          {es ? '¿Qué necesita?' : 'What do you need?'}
+          {text.need}
           <select name="request" required>
-            <option value="" disabled selected>{es ? 'Elija una opción' : 'Choose one'}</option>
-            {requestTypes.map((t) => <option>{t}</option>)}
+            <option value="" disabled selected>{text.choose}</option>
+            {text.requestTypes.map((t) => <option>{t}</option>)}
           </select>
         </label>
-        <label>{es ? 'País (opcional)' : 'Country (optional)'}<input name="country" autocomplete="country-name" /></label>
+        <label>{text.country}<input name="country" autocomplete="country-name" /></label>
       </div>
       <label>
-        {es ? '¿Con qué podemos ayudarle?' : 'Which product or service?'}
+        {text.topic}
         <select name="topic" required>
-          <option value="" disabled selected={!pageTopic}>{es ? 'Elija una opción' : 'Choose one'}</option>
-          {topics.map((t) => <option selected={t === pageTopic}>{t}</option>)}
+          <option value="" disabled selected={!pageTopic}>{text.choose}</option>
+          {text.topics.map((t) => <option selected={t === pageTopic}>{t}</option>)}
         </select>
       </label>
-      <label>{es ? 'Mensaje' : 'Message'}<textarea name="message" rows="4" placeholder={es ? 'Cuéntenos sobre su proyecto: número de usuarios o equipos, plazos' : 'Tell us about your project: number of users or devices, timeline'}></textarea></label>
-      <button type="submit" class="btn">{es ? 'Enviar solicitud' : 'Send request'}</button>
+      <label>{text.message}<textarea name="message" rows="4" placeholder={text.placeholder}></textarea></label>
+      <button type="submit" class="btn">{text.send}</button>
     </form>
   </div>
 </section>

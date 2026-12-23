@@ -22,6 +22,8 @@ faqs:
     a: Sí. Trabajamos con organizaciones en México, Centroamérica y Sudamérica, además de Estados Unidos. Nuestro equipo trabaja en español, inglés y francés.
   - q: ¿Pueden darme una cotización de licencias de Ivanti?
     a: Sí. Como Ivanti Premier Partner podemos ayudarle a definir los productos y la cantidad de licencias que necesita y prepararle una cotización. Complete el formulario y elija "Cotización de software".
+  - q: ¿Trabajan de forma remota?
+    a: Sí. Atendemos proyectos de forma remota en toda la región, desde México hasta Sudamérica, así que no importa en qué país esté su equipo.
   - q: ¿Qué productos implementan?
     a: Ivanti (gestión de parches, ITSM, ITAM, Neurons, AEM, RBVM, Security Controls y Automation), NetDocuments (gestión documental en la nube para firmas de abogados y equipos legales) y TeamDynamix (ESM, PPM, ITAM, agente virtual con IA e iPaaS).
 ---
@@ -34,6 +36,7 @@ faqs:
 
 ## Por qué trabajar con nosotros
 
+- **Trabajo remoto en toda la región:** implementamos, capacitamos y damos soporte a distancia en México, Centroamérica y Sudamérica.
 - **Un solo equipo para todo el proyecto:** cotización, implementación, capacitación y soporte con las mismas personas.
 - **En su idioma:** trabajamos en español, inglés y francés, y entregamos documentación y capacitación en el idioma que su equipo prefiera.
 - **Atención boutique:** reuniones semanales y orientación mensual para que la herramienta se adopte y dé resultados.
