@@ -60,6 +60,8 @@ const orgSchema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <!-- Google Search Console ownership (property https://latestsolutions.io/). Keep, or Search Console loses access. -->
+    <meta name="google-site-verification" content="nEChDBVDURw2fxe9TLp_Apj1aghk7zCZUgyZDTfmMRE" />
     {noindex && <meta name="robots" content="noindex" />}
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site).href} />)}
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
@@ -92,7 +94,7 @@ const orgSchema = {
     <Header />
     <main>
       <slot />
-      {contactForm && <ContactForm lang={lang === 'es' ? 'es' : 'en'} />}
+      {contactForm && <ContactForm lang={lang === 'es' || lang === 'fr' ? lang : 'en'} />}
     </main>
     <Footer />
     <ChatWidget />

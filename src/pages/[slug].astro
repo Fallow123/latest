@@ -24,12 +24,12 @@ const overview = d.overview?.split(/\n\s*\n/).map((p) =>
 );
 
 // Shared labels, in the page's language.
-const es = d.lang === 'es';
-const t = {
-  cta: es ? 'Solicitar cotización' : 'Get a quote',
-  explore: es ? 'Ver más →' : 'Explore →',
-  faq: es ? 'Preguntas frecuentes' : 'Common questions',
+const labels = {
+  en: { cta: 'Get a quote', explore: 'Explore →', faq: 'Common questions' },
+  es: { cta: 'Solicitar cotización', explore: 'Ver más →', faq: 'Preguntas frecuentes' },
+  fr: { cta: 'Demander une soumission', explore: 'En savoir plus →', faq: 'Questions fréquentes' },
 };
+const t = labels[d.lang];
 // A translated page lists itself too, as Google expects.
 const alternates = d.alternates && [{ lang: d.lang, href: `/${page.id}` }, ...d.alternates];
 

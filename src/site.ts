@@ -18,7 +18,7 @@ export const site = {
   formAction: '/thanks',
 
   // Where we work and the languages we work in (FalloW, 2026-12-22). Used in the data we give Google.
-  areaServed: ['United States', 'Mexico', 'Central America', 'South America'],
+  areaServed: ['United States', 'Mexico', 'Central America', 'South America', 'Québec'],
   languages: ['en', 'es', 'fr'],
 };
 
@@ -74,6 +74,7 @@ export const nav: NavItem[] = [
       },
       { label: 'Project Management', href: '/project-management' },
       { label: 'Latin America (Español)', href: '/latinoamerica' },
+      { label: 'Québec (Français)', href: '/quebec' },
     ],
   },
   {
