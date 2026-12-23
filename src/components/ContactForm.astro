@@ -1,7 +1,7 @@
 ---
 import { site } from '../site';
-interface Props { lang?: 'en' | 'es' | 'fr' }
-const { lang = 'en' } = Astro.props;
+interface Props { lang?: 'en' | 'es' | 'fr'; topic?: string }
+const { lang = 'en', topic } = Astro.props;
 const isTraining = lang === 'en' && Astro.url.pathname.startsWith('/training');
 const trainingTopics: Record<string, string> = {
   '/training-ivanti': 'Ivanti',
@@ -12,7 +12,8 @@ const trainingTopics: Record<string, string> = {
   '/training-itam': 'ITAM',
   '/training-inside-sales': 'Sales',
 };
-const pageTopic = trainingTopics[Astro.url.pathname.replace(/\/$/, '')];
+// Topic chosen in advance: from the training page, or passed in (blog articles pass their matching service).
+const pageTopic = trainingTopics[Astro.url.pathname.replace(/(\.html|\/)$/, '')] ?? topic;
 
 // Form text per language. Field names stay the same so every version reaches the same Netlify form.
 // requestTypes: what kind of request this is, so quotes can be answered first.
@@ -71,6 +72,8 @@ const text = {
         <label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off" /></label>
       </p>
       <input type="hidden" name="language" value={lang} />
+      <!-- The page the request was sent from, e.g. a blog article -->
+      <input type="hidden" name="page" value={Astro.url.pathname.replace(/\.html$/, "")} />
       <label>{text.name}<input name="name" autocomplete="name" required /></label>
       <div class="form-row">
         <label>{text.email}<input type="email" name="email" autocomplete="email" required /></label>

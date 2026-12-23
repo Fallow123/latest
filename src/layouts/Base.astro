@@ -17,8 +17,9 @@ interface Props {
   noindex?: boolean; // keep a page out of Google (e.g. the form thank-you page)
   lang?: string; // page language, 'en' unless the page is translated
   alternates?: { lang: string; href: string }[]; // translated versions of this page, for Google (hreflang)
+  formTopic?: string; // preselects the contact form's topic (blog articles pass their matching service)
 }
-const { title, description, contactForm = true, image, type = 'website', noindex = false, lang = 'en', alternates = [] } = Astro.props;
+const { title, description, contactForm = true, image, type = 'website', noindex = false, lang = 'en', alternates = [], formTopic } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Link previews use the host the page is actually served from (Netlify sets URL / DEPLOY_PRIME_URL),
 // so they work on the Netlify site and deploy previews before the domain switch.
@@ -92,7 +93,7 @@ const orgSchema = {
     <Header />
     <main>
       <slot />
-      {contactForm && <ContactForm lang={lang === 'es' || lang === 'fr' ? lang : 'en'} />}
+      {contactForm && <ContactForm lang={lang === 'es' || lang === 'fr' ? lang : 'en'} topic={formTopic} />}
     </main>
     <Footer />
     <ChatWidget />
