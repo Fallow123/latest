@@ -10,7 +10,7 @@ export const site = {
 
   // Images live in /public/images (copied from the old Wix site).
   logo: '/images/shared/ls-logo-white.png',
-  footerLogo: '/images/shared/latest-solutions-full-white.png',
+  footerLogo: '/images/shared/latest-solutions-footer.png',
   ivantiBadge: '/images/shared/ivanti-premier-partner-badge.png',
 
   // Page shown after someone sends the "Request a discovery call" form.
