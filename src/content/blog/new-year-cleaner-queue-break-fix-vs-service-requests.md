@@ -3,7 +3,7 @@ title: "New Year, cleaner queue: break-fix vs. service requests"
 description: "Start the year by separating break-fix from service requests in TeamDynamix. Here is why ITIL treats them differently, and why your SLAs and reports should too."
 date: 2026-12-29
 author: "Latest Solutions"
-image: "/images/blog/uploads/two-oak-doors-4a0a86.png"
+image: "/images/blog/uploads/two-oak-doors-3d0f09.png"
 imageAlt: "ITIL best practice for Incident and Requests"
 tags:
   - "TeamDynamix"
