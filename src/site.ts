@@ -56,6 +56,7 @@ export const nav: NavItem[] = [
         href: '/netdocuments',
         children: [
           { label: 'Overview', href: '/netdocuments' },
+          { label: 'Why a Certified Partner', href: '/netdocuments-partner' },
           { label: 'Document Management System', href: '/netdocuments#document-management-system' },
           { label: 'ndMAX AI', href: '/netdocuments#ndmax-the-revolutionary-artificial-intelligence' },
           { label: 'Our Certifications', href: '/netdocuments#certifications' },
@@ -66,6 +67,7 @@ export const nav: NavItem[] = [
         label: 'TeamDynamix',
         href: '/teamdynamix',
         children: [
+          { label: 'Why a Certified Partner', href: '/teamdynamix-partner' },
           { label: 'ESM & PPM', href: '/teamdynamix-esm' },
           { label: 'AI Virtual Agent', href: '/teamdynamix-ai-virtual-agent' },
           { label: 'ITAM', href: '/teamdynamix-itam' },

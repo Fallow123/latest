@@ -44,6 +44,11 @@ const orgSchema = {
   address: { '@type': 'PostalAddress', streetAddress: '2443 Fillmore St', addressLocality: 'San Francisco', addressRegion: 'CA', postalCode: '94115', addressCountry: 'US' },
   areaServed: site.areaServed.map((name) => ({ '@type': 'Place', name })),
   knowsLanguage: site.languages,
+  memberOf: [
+    { '@type': 'ProgramMembership', programName: 'Ivanti Partner Network (Premier Partner)', hostingOrganization: { '@type': 'Organization', name: 'Ivanti', url: 'https://www.ivanti.com' } },
+    { '@type': 'ProgramMembership', programName: 'NetDocuments Partner Program (Certified Partner)', hostingOrganization: { '@type': 'Organization', name: 'NetDocuments', url: 'https://www.netdocuments.com' } },
+    { '@type': 'ProgramMembership', programName: 'TeamDynamix Partner Program (Certified Partner)', hostingOrganization: { '@type': 'Organization', name: 'TeamDynamix', url: 'https://www.teamdynamix.com' } },
+  ],
   knowsAbout: ['Ivanti', 'Ivanti Patch Management', 'Ivanti ITSM', 'Ivanti ITAM', 'NetDocuments', 'TeamDynamix', 'IT service management', 'IT asset management', 'Patch management', 'IT project management'],
   sameAs: socials.filter((s) => !s.href.includes('wa.me')).map((s) => s.href),
   hasOfferCatalog: {
