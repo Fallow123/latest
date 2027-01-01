@@ -1,6 +1,6 @@
 ---
-title: "Ivanti, NetDocuments & TeamDynamix Partner | Latest Solutions"
-description: "Latest Solutions is an Ivanti Premier Partner and certified NetDocuments and TeamDynamix partner. Get software quotes and implementation help."
+title: "Technology Partners: Ivanti, NetDocuments, TeamDynamix | Latest Solutions"
+description: "Latest Solutions is an Ivanti Premier Partner and a certified NetDocuments and TeamDynamix partner. See our technology partners."
 eyebrow: Partners
 heading: Technology partners we trust
 intro: We work with best-in-class vendors across customer sales and management, IT, operations and security.
@@ -21,6 +21,12 @@ logos:
   - { name: Centripetal, href: 'https://www.centripetal.ai/', image: /images/partners/centripetal.png }
   - { name: Delinea, href: 'https://delinea.com/', image: /images/partners/delinea.png }
 ---
+
+## Our certified partnerships
+
+- **[Ivanti Premier Partner](/ivanti):** licensing, implementation, consulting and training across the Ivanti portfolio.
+- **[Certified NetDocuments partner](/netdocuments-partner):** 14 certifications across sales, implementation and training.
+- **[Certified TeamDynamix partner](/teamdynamix-partner):** ESM, PPM, ITAM, AI Virtual Agent and iPaaS.
 
 Want to know which partner fits your environment? Book a free consultation and we'll map it out with you.
 

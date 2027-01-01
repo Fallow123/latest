@@ -1,6 +1,6 @@
 ---
-title: "TeamDynamix Certified Partner | Latest Solutions"
-description: "Certified TeamDynamix partner for ESM, PPM, ITAM, AI Virtual Agent and iPaaS: quotes, implementation, training and support."
+title: "TeamDynamix ESM, PPM, ITAM & iPaaS | Latest Solutions"
+description: "TeamDynamix ESM, PPM, ITAM, AI Virtual Agent and iPaaS implementation, training and support from a certified TeamDynamix partner."
 eyebrow: TeamDynamix + Latest Solutions
 heading: Empowering Businesses with TeamDynamix Solutions
 cta: { label: 'Free Consultation', href: '#contact' }

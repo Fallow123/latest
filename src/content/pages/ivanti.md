@@ -1,8 +1,8 @@
 ---
-title: "Ivanti Premier Partner: Quotes & Implementation | Latest Solutions"
+title: "Ivanti Premier Partner: Implementation & Quotes | Latest Solutions"
 description: "Ivanti Premier Partner for licensing quotes, implementation, consulting and training across the Ivanti portfolio: ITSM, ITAM, patching, AEM, RBVM."
 eyebrow: Ivanti Premier Partner
-heading: Ivanti & Us
+heading: Ivanti Premier Partner for implementation, licensing and consulting
 intro: "We are Ivanti partners, certified consultants trained to assist in managing and maintaining Ivanti products. We go beyond just focusing on software support—we provide a bridge between your Ivanti products and your business goals and requirements."
 cardsTitle: Ivanti products we cover
 cards:
@@ -15,6 +15,15 @@ cards:
   - { title: Ivanti ITSM, text: A modern IT service desk., href: /ivanti-service-manager }
   - { title: Ivanti AEM Solutions, text: Autonomous management for every device from one console., href: /ivanti-aem-solutions }
 heroImage: { src: /images/shared/ivanti-premier-partner-badge.png, alt: Ivanti Partner Network Premier Partner badge }
+faqs:
+  - q: Is Latest Solutions an Ivanti partner?
+    a: Yes. Latest Solutions is an Ivanti Premier Partner, with certified consultants across the Ivanti portfolio, including patch management, ITSM, ITAM, Neurons, AEM, RBVM, Security Controls and Automation.
+  - q: What does an Ivanti partner do?
+    a: An Ivanti partner helps you choose and license the right Ivanti products, implements and configures them, trains your team and supports you after go-live. We also offer custom builds, architecture reviews and a concierge service with weekly touchpoints and monthly guidance.
+  - q: Can you give me an Ivanti quote?
+    a: Yes. As an Ivanti Premier Partner we can scope the products and license counts you need and prepare a quote for licenses and services. Use the form below and choose "Software quote".
+  - q: Do you offer Ivanti training?
+    a: Yes. We train admins, technicians and end users. See our Ivanti training page under Training.
 ---
 
 ## Our experienced team is able to provide:
